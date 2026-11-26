@@ -35,6 +35,11 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
         autoRefreshToken: true,
         detectSessionInUrl: true,
     },
+    // Booking status is mutable data. Do not let the browser or an installed
+    // PWA serve an older REST response after an admin changes the status.
+    global: {
+        fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' }),
+    },
 });
 export const isSupabaseConfigured = () => isConfigured;
 export const isRealtimeEnabled = () => isConfigured && realtimeEnabled;

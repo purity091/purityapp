@@ -148,6 +148,7 @@ interface AdminPageCursor {
 
 const BookingContext = createContext<BookingContextType | undefined>(undefined);
 const ADMIN_PAGE_SIZE = 25;
+const BOOKING_SYNC_INTERVAL_MS = 10000;
 const EMPTY_ADMIN_STATS: BookingStats = { total: 0, pending: 0, confirmed: 0, completed: 0, cancelled: 0 };
 const ADMIN_BOOKING_SELECT = 'id, created_at, user_id, customer_name, phone_number, neighborhood, address, latitude, longitude, service_id, service_name, date, time, hours, number_of_workers, number_of_rooms, number_of_carpets, number_of_single_mattresses, number_of_large_mattresses, number_of_sofa_seats, number_of_curtains, include_chemicals, notes, total_price, status, deleted_at';
 
@@ -468,15 +469,23 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         if (!isSupabaseConfigured() || !user) return;
 
         // REST polling keeps bookings and notifications current when a browser
-        // or network blocks Supabase WebSockets. Realtime can be enabled
-        // explicitly, but it is never required for core account functionality.
-        const pollId = window.setInterval(() => {
+        // or network blocks Supabase WebSockets. Also refresh when the tab
+        // becomes visible again, since background tabs can throttle timers.
+        const sync = () => {
+            if (document.visibilityState !== 'visible') return;
             void fetchBookingsRef.current();
             void refreshNotifications();
-        }, 30000);
+        };
+        const pollId = window.setInterval(sync, BOOKING_SYNC_INTERVAL_MS);
+        window.addEventListener('focus', sync);
+        document.addEventListener('visibilitychange', sync);
 
         if (!isRealtimeEnabled()) {
-            return () => window.clearInterval(pollId);
+            return () => {
+                window.clearInterval(pollId);
+                window.removeEventListener('focus', sync);
+                document.removeEventListener('visibilitychange', sync);
+            };
         }
 
         const bookingChange: { event: '*'; schema: 'public'; table: 'bookings'; filter?: string } = user.role === 'admin'
@@ -496,6 +505,8 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
             });
         return () => {
             window.clearInterval(pollId);
+            window.removeEventListener('focus', sync);
+            document.removeEventListener('visibilitychange', sync);
             void supabase.removeChannel(channel);
         };
     }, [refreshNotifications, user]);
@@ -539,6 +550,9 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const updateBookingStatus = async (id: string, status: BookingStatus) => {
         const currentBooking = bookings.find(booking => booking.id === id);
         if (!currentBooking) return { success: false, error: 'Booking was not found.' };
+        // Ignore any older list request that may still be in flight. Otherwise
+        // its pending response can overwrite the optimistic confirmed state.
+        bookingsRequestIdRef.current += 1;
         const previousBookings = bookings;
         const updated = bookings.map(booking => booking.id === id ? { ...booking, status } : booking);
         const shouldRemoveFromFilteredAdminList = user?.role === 'admin'
@@ -568,6 +582,12 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
             if (error || !data) {
                 throw new Error(error?.message || 'Could not update this booking.');
             }
+            if (data.status !== status) {
+                throw new Error('The booking status was not saved. Please try again.');
+            }
+            // Re-read the authoritative row so pagination/filter state and the
+            // local optimistic state cannot drift from Supabase.
+            void fetchBookings();
         } catch (error) {
             console.error('Error updating booking:', error);
             setBookings(previousBookings);
@@ -579,6 +599,9 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
                     [status]: Math.max(0, current[status] - 1),
                 }));
             }
+            // The request-id invalidation above may have cancelled an older
+            // read; refresh after rollback so loading and server state settle.
+            void fetchBookings();
             return { success: false, error: error instanceof Error ? error.message : 'Could not update this booking.' };
         }
         return { success: true };
