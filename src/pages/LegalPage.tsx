@@ -2,6 +2,7 @@ import React from 'react';
 import { ExternalLink, FileCheck2, LockKeyhole, ReceiptText, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { COOKIE_CONSENT_KEY, COOKIE_SETTINGS_EVENT } from '../components/layout/CookieConsentBanner';
+import { useLanguage } from '../context/LanguageContext';
 
 export type LegalPageKind = 'terms' | 'privacy' | 'consumer' | 'cookies';
 
@@ -55,6 +56,7 @@ const Bullet: React.FC<{ children: React.ReactNode }> = ({ children }) => <li cl
 
 export const LegalPage: React.FC<LegalPageProps> = ({ kind }) => {
     const meta = pageMeta[kind];
+    const { language } = useLanguage();
 
     const resetCookieConsent = () => {
         try { localStorage.removeItem(COOKIE_CONSENT_KEY); } catch { /* browser storage may be restricted */ }
@@ -62,7 +64,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({ kind }) => {
     };
 
     return (
-        <article className="min-h-screen bg-slate-50 px-4 pb-12 pt-6 md:px-8 md:pb-16 md:pt-10" dir="ltr">
+        <article className="min-h-screen bg-slate-50 px-4 pb-12 pt-6 md:px-8 md:pb-16 md:pt-10" dir={language === 'ar' ? 'rtl' : 'ltr'}>
             <div className="mx-auto max-w-4xl">
                 <div className="rounded-2xl bg-gradient-to-br from-slate-950 to-primary-900 p-6 text-white shadow-xl shadow-slate-950/10 md:p-10">
                     <div className="flex items-center gap-3 text-primary-200">

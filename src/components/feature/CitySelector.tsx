@@ -10,7 +10,7 @@ interface CitySelectorProps {
 }
 
 export const CitySelector: React.FC<CitySelectorProps> = ({ compact = false, dense = false }) => {
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const [isOpen, setIsOpen] = useState(false);
     const selectorRef = useRef<HTMLDivElement>(null);
 
@@ -48,7 +48,7 @@ export const CitySelector: React.FC<CitySelectorProps> = ({ compact = false, den
             </button>
 
             {isOpen && (
-                <div role="listbox" aria-label={t('serviceLocation')} className={`absolute top-full z-[60] mt-3 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl shadow-gray-900/15 ${compact ? 'right-0 w-[min(20rem,calc(100vw-2rem))]' : 'left-0 w-72'}`}>
+                <div role="listbox" aria-label={t('serviceLocation')} dir={language === 'ar' ? 'rtl' : 'ltr'} className={`absolute top-full z-[60] mt-3 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl shadow-gray-900/15 ${compact || language === 'ar' ? 'right-0 w-[min(20rem,calc(100vw-2rem))]' : 'left-0 w-72'}`}>
                     <div className="border-b border-gray-200 bg-gray-900 px-4 py-3">
                         <p className="text-[11px] font-black uppercase text-white">{t('serviceLocation')}</p>
                         <p className="mt-1 text-xs font-semibold text-gray-300">{t('chooseCity')}</p>
@@ -65,7 +65,7 @@ export const CitySelector: React.FC<CitySelectorProps> = ({ compact = false, den
                                     aria-selected={isAvailable}
                                     disabled={!isAvailable}
                                     onClick={() => isAvailable && setIsOpen(false)}
-                                    className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 ${isAvailable ? 'bg-primary-50 text-primary-900 hover:bg-primary-100' : 'cursor-not-allowed text-gray-700 hover:bg-gray-100'}`}
+                                    className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 ${language === 'ar' ? 'text-right' : 'text-left'} transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 ${isAvailable ? 'bg-primary-50 text-primary-900 hover:bg-primary-100' : 'cursor-not-allowed text-gray-700 hover:bg-gray-100'}`}
                                 >
                                     <span className={`flex h-7 w-7 items-center justify-center rounded-lg ${isAvailable ? 'bg-primary-600 text-white' : 'bg-gray-100 text-gray-400'}`}>
                                         {isAvailable ? <Check size={14} strokeWidth={3} /> : <Lock size={12} />}

@@ -9,7 +9,7 @@ import { SafeImage } from '../ui/SafeImage';
 import { normalizePhone, useAuth } from '../../context/AuthContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { Link, useNavigate } from 'react-router-dom';
-import { getPricePresentation, getPriceUnitLabel } from '../../lib/pricing';
+import { formatCurrency, formatPriceWithUnit, getPricePresentation, getPriceUnitLabel } from '../../lib/pricing';
 import { LocationPicker } from './LocationPicker';
 import { useLanguage } from '../../context/LanguageContext';
 
@@ -249,14 +249,14 @@ export const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, ser
         }
 
         if (MATERIAL_SERVICE_SLUGS.includes(service.slug || '')) {
-            messageLines.push(`Materials: ${formData.includeChemicals ? 'Yes (+30 AED)' : 'No'}`);
+            messageLines.push(`Materials: ${formData.includeChemicals ? `Yes (+${formatCurrency(30, language)})` : 'No'}`);
         }
 
         if (formData.notes) {
             messageLines.push(`Notes: ${formData.notes}`);
         }
 
-        messageLines.push(`Total Price: ${calculatedPrice.toFixed(2)} AED`);
+        messageLines.push(`Total Price: ${formatCurrency(calculatedPrice.toFixed(2), language)}`);
 
         const fullMessage = messageLines.join('\n');
         window.location.href = `https://wa.me/971544556106?text=${encodeURIComponent(fullMessage)}`;
@@ -268,7 +268,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, ser
     };
 
     const handleShare = async () => {
-        const shareText = `${service.name} - Purity Home Services (${service.price} AED)`;
+        const shareText = `${service.name} - Purity Home Services (${formatCurrency(service.price, language)})`;
         try {
             if (navigator.share) {
                 await navigator.share({ title: service.name, text: shareText, url: window.location.href });
@@ -495,8 +495,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, ser
                                                 {[...Array(5)].map((_, i) => <Star key={i} size={14} fill={i < Math.round(service.rating) ? 'currentColor' : 'none'} className={i < Math.round(service.rating) ? 'text-amber-500' : 'text-gray-300'} />)}
                                             </div>
                                             <span className="font-black text-gray-900">{service.rating.toFixed(1)} / 5.0</span>
-                                            <span className="text-gray-700 font-bold">({service.reviewCount} {language === 'fr' ? 'avis vérifiés' : language === 'hi' ? 'सत्यापित समीक्षाएं' : 'verified reviews'})</span>
-                                        </div> : <p className="text-sm font-bold text-gray-600">{language === 'fr' ? 'Aucun avis vérifié pour le moment.' : language === 'hi' ? 'अभी कोई सत्यापित समीक्षा नहीं है।' : 'No verified reviews for this service yet.'}</p>}
+                                            <span className="text-gray-700 font-bold">({service.reviewCount} {language === 'fr' ? 'avis vérifiés' : language === 'hi' ? 'सत्यापित समीक्षाएं' : language === 'ar' ? 'تقييمات موثّقة' : 'verified reviews'})</span>
+                                        </div> : <p className="text-sm font-bold text-gray-600">{language === 'fr' ? 'Aucun avis vérifié pour le moment.' : language === 'hi' ? 'अभी कोई सत्यापित समीक्षा नहीं है।' : language === 'ar' ? 'لا توجد تقييمات موثّقة لهذه الخدمة بعد.' : 'No verified reviews for this service yet.'}</p>}
                                     </div>
                                 )}
                             </div>
@@ -513,10 +513,20 @@ export const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, ser
                                     </div>
                                     {/* Pricing Stack */}
                                     <div className="text-right">
-                                        <div className="flex items-center justify-end gap-1.5">
-                                            {originalPriceDisplay && <span className="text-xs font-semibold text-slate-500 line-through">AED {originalPriceDisplay}</span>}
-                                            <span className="text-base font-black text-emerald-700">AED {service.price}</span>
-                                            <span className="text-[10px] font-semibold text-slate-700">{priceUnit}</span>
+                                        <div className="flex flex-col items-end gap-1" dir={language === 'ar' ? 'rtl' : 'ltr'}>
+                                            <div className="flex items-center justify-end gap-1.5">
+                                                {originalPriceDisplay && <span dir="ltr" className="text-xs font-semibold text-slate-500 line-through">{formatCurrency(originalPriceDisplay, language)}</span>}
+                                                {language === 'ar' ? (
+                                                    <span dir="rtl" className="text-base font-black text-emerald-700">
+                                                        {formatPriceWithUnit(service.price, priceUnit, language)}
+                                                    </span>
+                                                ) : (
+                                                    <>
+                                                        <span dir="ltr" className="text-base font-black text-emerald-700">{formatCurrency(service.price, language)}</span>
+                                                        <span className="text-[10px] font-semibold text-slate-700">{priceUnit}</span>
+                                                    </>
+                                                )}
+                                            </div>
                                             {discountPercentage > 0 && <span className="rounded-md border border-emerald-300 bg-emerald-50 px-1.5 py-0.5 text-[10px] font-black text-emerald-800">-{discountPercentage}%</span>}
                                         </div>
                                     </div>
@@ -679,7 +689,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, ser
 
                                     <div className="flex items-center justify-between rounded-xl bg-primary-50 border border-primary-100 px-3 py-2.5">
                                         <span className="text-xs font-bold text-gray-700">{t('estimatedTotal')}</span>
-                                        <strong className="text-base font-black text-primary-700">{finalTotalPrice.toFixed(2)} AED</strong>
+                                        <strong dir="ltr" className="text-base font-black text-primary-700">{formatCurrency(finalTotalPrice.toFixed(2), language)}</strong>
                                     </div>
 
                                     <label className="flex items-start gap-2 text-[11px] font-medium leading-5 text-gray-600">

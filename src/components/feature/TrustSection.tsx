@@ -58,7 +58,7 @@ export const TrustSection: React.FC = () => {
                         </div>
                         <div>
                             <div className="text-xl font-black text-gray-950 md:text-3xl">{summary.count}</div>
-                            <div className="mt-0.5 text-[9px] font-extrabold uppercase text-gray-600 md:text-xs">{language === 'fr' ? 'Avis vérifiés' : language === 'hi' ? 'सत्यापित समीक्षाएं' : 'Verified reviews'}</div>
+                            <div className="mt-0.5 text-[9px] font-extrabold uppercase text-gray-600 md:text-xs">{language === 'fr' ? 'Avis vérifiés' : language === 'hi' ? 'सत्यापित समीक्षाएं' : language === 'ar' ? 'تقييمات موثّقة' : 'Verified reviews'}</div>
                         </div>
                     </div>
 
@@ -68,7 +68,7 @@ export const TrustSection: React.FC = () => {
                         </div>
                         <div>
                             <div className="text-xl font-black text-white md:text-3xl">{summary.count ? `${summary.average.toFixed(2)} / 5.0` : '— / 5.0'}</div>
-                            <div className="mt-0.5 text-[9px] font-bold uppercase text-gray-300 md:text-xs">{language === 'fr' ? 'Note clients vérifiée' : language === 'hi' ? 'सत्यापित ग्राहक रेटिंग' : 'Verified customer rating'}</div>
+                            <div className="mt-0.5 text-[9px] font-bold uppercase text-gray-300 md:text-xs">{language === 'fr' ? 'Note clients vérifiée' : language === 'hi' ? 'सत्यापित ग्राहक रेटिंग' : language === 'ar' ? 'تقييم العملاء الموثّق' : 'Verified customer rating'}</div>
                         </div>
                     </div>
                 </div>

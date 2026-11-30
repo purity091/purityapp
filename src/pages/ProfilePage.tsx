@@ -5,12 +5,13 @@ import { useAuth } from '../context/AuthContext';
 import { useBookings } from '../context/BookingContext';
 import { CustomerAccountTabs } from '../components/feature/CustomerAccountTabs';
 import { useLanguage } from '../context/LanguageContext';
+import { formatCurrency } from '../lib/pricing';
 
 export const ProfilePage: React.FC = () => {
     const { user, logout, updateAccount, isLoading } = useAuth();
     const { bookings, unreadNotificationCount } = useBookings();
     const navigate = useNavigate();
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const [fullName, setFullName] = useState(user?.fullName || '');
     const [newPassword, setNewPassword] = useState('');
     const [message, setMessage] = useState('');
@@ -33,7 +34,7 @@ export const ProfilePage: React.FC = () => {
     const handleLogout = async () => { await logout(); navigate('/'); };
 
     return (
-        <div className="min-h-screen bg-slate-50 px-4 pb-8 pt-5 md:px-5 md:pb-12 md:pt-8" dir="ltr">
+        <div className="min-h-screen bg-slate-50 px-4 pb-8 pt-5 md:px-5 md:pb-12 md:pt-8" dir={language === 'ar' ? 'rtl' : 'ltr'}>
             <div className="mx-auto w-full max-w-5xl">
                 <CustomerAccountTabs />
                 <div className="mb-6 border-b border-slate-200 pb-5 md:mb-8">
@@ -54,7 +55,7 @@ export const ProfilePage: React.FC = () => {
                         </div>
                         <div className="mt-5 space-y-3 border-t border-slate-100 pt-4">
                             <Stat label={t('totalBookings')} value={bookings.length.toString()} icon={<CalendarDays size={15} />} />
-                            <Stat label={t('totalSpent')} value={`${totalSpent.toFixed(0)} AED`} icon={<ShieldCheck size={15} />} />
+                            <Stat label={t('totalSpent')} value={formatCurrency(totalSpent.toFixed(0), language)} icon={<ShieldCheck size={15} />} />
                         </div>
                     </section>
 

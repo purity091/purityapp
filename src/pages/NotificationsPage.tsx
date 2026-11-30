@@ -10,7 +10,7 @@ export const NotificationsPage: React.FC = () => {
     const unread = notifications.filter(notification => !notification.readAt).length;
 
     return (
-        <div className="min-h-screen bg-slate-50 px-4 pb-8 pt-5 md:px-5 md:pb-12 md:pt-8" dir="ltr">
+        <div className="min-h-screen bg-slate-50 px-4 pb-8 pt-5 md:px-5 md:pb-12 md:pt-8" dir={language === 'ar' ? 'rtl' : 'ltr'}>
             <div className="mx-auto w-full max-w-5xl">
             <CustomerAccountTabs />
             <div className="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 pb-5 md:mb-8">
@@ -33,7 +33,7 @@ export const NotificationsPage: React.FC = () => {
             ) : (
                 <div className="space-y-3">
                     {notifications.map(notification => (
-                        <button type="button" key={notification.id} onClick={() => markNotificationRead(notification.id)} className={`flex w-full items-start gap-3 rounded-xl border p-4 text-left shadow-sm transition hover:border-primary-300 md:p-5 ${notification.readAt ? 'border-slate-200 bg-white' : 'border-primary-300 bg-primary-50/40'}`}>
+                        <button type="button" key={notification.id} onClick={() => markNotificationRead(notification.id)} dir={language === 'ar' ? 'rtl' : 'ltr'} className={`flex w-full items-start gap-3 rounded-xl border p-4 ${language === 'ar' ? 'text-right' : 'text-left'} shadow-sm transition hover:border-primary-300 md:p-5 ${notification.readAt ? 'border-slate-200 bg-white' : 'border-primary-300 bg-primary-50/40'}`}>
                             <span className={`mt-0.5 rounded-lg p-2.5 ${notification.readAt ? 'bg-slate-100 text-slate-500' : 'bg-white text-primary-600'}`}><Bell size={17} /></span>
                             <span className="min-w-0 flex-1">
                                 <span className="flex items-start justify-between gap-3"><strong className="text-sm font-semibold text-slate-950">{notification.title}</strong>{!notification.readAt && <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-primary-600" aria-label={t('unread')} />}</span>
@@ -49,4 +49,4 @@ export const NotificationsPage: React.FC = () => {
     );
 };
 
-const formatDate = (value: string, language: string) => new Intl.DateTimeFormat(language === 'fr' ? 'fr-AE' : language === 'hi' ? 'hi-IN' : 'en-AE', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
+const formatDate = (value: string, language: string) => new Intl.DateTimeFormat(language === 'fr' ? 'fr-AE' : language === 'hi' ? 'hi-IN' : language === 'ar' ? 'ar-AE' : 'en-AE', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));

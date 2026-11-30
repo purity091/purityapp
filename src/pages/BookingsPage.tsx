@@ -6,6 +6,7 @@ import { CustomerAccountTabs } from '../components/feature/CustomerAccountTabs';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
+import { formatCurrency } from '../lib/pricing';
 
 export const BookingsPage: React.FC = () => {
     const { bookings, loading } = useBookings();
@@ -20,9 +21,11 @@ export const BookingsPage: React.FC = () => {
     const [reviewNoticeBookingId, setReviewNoticeBookingId] = useState<string | null>(null);
     const reviewCopy = language === 'fr'
         ? { rate: 'Évaluer ce service', reviewed: 'Évalué', title: 'Votre avis', placeholder: 'Partagez votre expérience (facultatif)', submit: 'Publier l’avis', cancel: 'Annuler', success: 'Merci. Votre avis vérifié a été publié.', failed: 'Impossible d’envoyer votre avis.' }
-        : language === 'hi'
-            ? { rate: 'इस सेवा को रेट करें', reviewed: 'रेट किया गया', title: 'आपकी समीक्षा', placeholder: 'अपना अनुभव साझा करें (वैकल्पिक)', submit: 'समीक्षा प्रकाशित करें', cancel: 'रद्द करें', success: 'धन्यवाद। आपकी सत्यापित समीक्षा प्रकाशित हो गई है।', failed: 'समीक्षा भेजी नहीं जा सकी।' }
-            : { rate: 'Rate this service', reviewed: 'Reviewed', title: 'Your review', placeholder: 'Share your experience (optional)', submit: 'Publish review', cancel: 'Cancel', success: 'Thank you. Your verified review has been published.', failed: 'Could not submit your review.' };
+            : language === 'hi'
+                ? { rate: 'इस सेवा को रेट करें', reviewed: 'रेट किया गया', title: 'आपकी समीक्षा', placeholder: 'अपना अनुभव साझा करें (वैकल्पिक)', submit: 'समीक्षा प्रकाशित करें', cancel: 'रद्द करें', success: 'धन्यवाद। आपकी सत्यापित समीक्षा प्रकाशित हो गई है।', failed: 'समीक्षा भेजी नहीं जा सकी।' }
+                : language === 'ar'
+                    ? { rate: 'قيّم هذه الخدمة', reviewed: 'تم التقييم', title: 'تقييمك', placeholder: 'شارك تجربتك (اختياري)', submit: 'نشر التقييم', cancel: 'إلغاء', success: 'شكراً لك. تم نشر تقييمك الموثّق.', failed: 'تعذر إرسال تقييمك.' }
+                    : { rate: 'Rate this service', reviewed: 'Reviewed', title: 'Your review', placeholder: 'Share your experience (optional)', submit: 'Publish review', cancel: 'Cancel', success: 'Thank you. Your verified review has been published.', failed: 'Could not submit your review.' };
 
     useEffect(() => {
         if (!user) { setReviewedBookingIds([]); return; }
@@ -50,7 +53,7 @@ export const BookingsPage: React.FC = () => {
     };
 
     return (
-        <div className="min-h-screen bg-slate-50 px-4 pb-8 pt-5 md:px-5 md:pb-12 md:pt-8" dir="ltr">
+        <div className="min-h-screen bg-slate-50 px-4 pb-8 pt-5 md:px-5 md:pb-12 md:pt-8" dir={language === 'ar' ? 'rtl' : 'ltr'}>
             <div className="mx-auto w-full max-w-5xl">
             <CustomerAccountTabs />
             <div className="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 pb-5 md:mb-8">
@@ -86,7 +89,7 @@ export const BookingsPage: React.FC = () => {
                             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
                                 <div>
                                     <span className="block text-xs text-slate-400">{t('total')}</span>
-                                    <strong className="mt-0.5 block text-sm font-semibold text-slate-950">{booking.totalPrice.toFixed(2)} AED</strong>
+                                    <strong dir="ltr" className="mt-0.5 block text-sm font-semibold text-slate-950">{formatCurrency(booking.totalPrice.toFixed(2), language)}</strong>
                                 </div>
                                 <div className="flex items-center gap-2 text-xs font-semibold">
                                     <Link

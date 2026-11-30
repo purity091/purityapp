@@ -20,7 +20,7 @@ interface NotificationPopoverProps {
 const formatDate = (value: string, language: string) => {
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return value;
-    return new Intl.DateTimeFormat(language === 'fr' ? 'fr-AE' : language === 'hi' ? 'hi-IN' : 'en-AE', { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+    return new Intl.DateTimeFormat(language === 'fr' ? 'fr-AE' : language === 'hi' ? 'hi-IN' : language === 'ar' ? 'ar-AE' : 'en-AE', { dateStyle: 'medium', timeStyle: 'short' }).format(date);
 };
 
 export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
@@ -44,6 +44,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
             transition={{ duration: 0.14 }}
             role="dialog"
             aria-label={t('notifications')}
+            dir={language === 'ar' ? 'rtl' : 'ltr'}
             className={`${
                 mobile ? 'absolute left-3 right-3 top-full mt-2' : 'absolute right-0 top-full z-[70] mt-3 w-80 sm:w-96'
             } overflow-hidden rounded-2xl border border-neutral-200 bg-white text-left shadow-2xl shadow-slate-950/15`}
@@ -111,7 +112,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
                             type="button"
                             key={notification.id}
                             onClick={() => onMarkRead(notification.id)}
-                            className={`flex w-full items-start gap-3 px-4 py-3 text-left transition hover:bg-slate-50 ${
+                            className={`flex w-full items-start gap-3 px-4 py-3 ${language === 'ar' ? 'text-right' : 'text-left'} transition hover:bg-slate-50 ${
                                 notification.readAt ? 'bg-white opacity-85' : 'bg-primary-50/40'
                             }`}
                         >

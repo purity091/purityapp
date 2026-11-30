@@ -15,7 +15,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useBookings } from '../../context/BookingContext';
 import { useCatalog } from '../../context/CatalogContext';
 import { AppDownloadButton } from './AppDownloadButton';
-import { getPriceUnitLabel } from '../../lib/pricing';
+import { formatCurrency, formatPriceWithUnit, getPriceUnitLabel } from '../../lib/pricing';
 import { NotificationPopover } from './NotificationPopover';
 import { useWishlist } from '../../context/WishlistContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -44,7 +44,9 @@ interface DesktopPageHeaderProps {
     onCategorySelect: (cat: string) => void;
 }
 
-const formatServicePrice = (service: Service, language: Parameters<typeof getPriceUnitLabel>[1]) => `${service.price} AED · ${getPriceUnitLabel(service, language)}`;
+const formatServicePrice = (service: Service, language: Parameters<typeof getPriceUnitLabel>[1]) => language === 'ar'
+    ? formatPriceWithUnit(service.price, getPriceUnitLabel(service, language), language)
+    : `${formatCurrency(service.price, language)} · ${getPriceUnitLabel(service, language)}`;
 
 export const DesktopPageHeader: React.FC<DesktopPageHeaderProps> = ({
     searchQuery,
@@ -584,7 +586,7 @@ export const DesktopPageHeader: React.FC<DesktopPageHeaderProps> = ({
                                                                 </p>
                                                             </div>
                                                             <div className="shrink-0 text-right">
-                                                                <span className="block text-xs font-bold text-emerald-700">{b.totalPrice} AED</span>
+                                                                <span dir="ltr" className="block text-xs font-bold text-emerald-700">{formatCurrency(b.totalPrice, language)}</span>
                                                                 <span className={`mt-0.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${
                                                                     b.status === 'confirmed' ? 'bg-emerald-100 text-emerald-700'
                                                                     : b.status === 'cancelled' ? 'bg-red-100 text-red-700'

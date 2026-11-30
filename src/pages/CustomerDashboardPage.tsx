@@ -9,7 +9,7 @@ import { useLanguage } from '../context/LanguageContext';
 export const CustomerDashboardPage: React.FC = () => {
     const { user } = useAuth();
     const { bookings, notifications, unreadNotificationCount } = useBookings();
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const upcoming = bookings
         .filter(booking => booking.status !== 'cancelled' && booking.date >= today())
         .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`))[0];
@@ -17,7 +17,7 @@ export const CustomerDashboardPage: React.FC = () => {
     const completed = bookings.filter(booking => booking.status === 'completed').length;
 
     return (
-        <div className="min-h-screen bg-slate-50 px-4 pb-8 pt-5 md:px-5 md:pb-12 md:pt-8" dir="ltr">
+        <div className="min-h-screen bg-slate-50 px-4 pb-8 pt-5 md:px-5 md:pb-12 md:pt-8" dir={language === 'ar' ? 'rtl' : 'ltr'}>
             <div className="mx-auto w-full max-w-5xl">
             <CustomerAccountTabs />
             <div className="mb-6 flex items-start justify-between gap-4 border-b border-slate-200 pb-5 md:mb-8">

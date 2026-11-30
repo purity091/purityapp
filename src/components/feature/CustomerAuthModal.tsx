@@ -15,7 +15,7 @@ interface CustomerAuthModalProps {
 export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({ isOpen, onClose, destination = '/', initialMode = 'login' }) => {
     const { isLoading, signInWithEmail, signUpWithEmailAndPhone, resetPasswordForEmail, updateAccount } = useAuth();
     const navigate = useNavigate();
-    const { t } = useLanguage();
+    const { language, t } = useLanguage();
     const [mode, setMode] = useState<'login' | 'signup' | 'forgot' | 'reset'>(initialMode);
     const [identifier, setIdentifier] = useState('');
     const [email, setEmail] = useState('');
@@ -131,7 +131,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({ isOpen, on
 
     return (
         <Modal isOpen={isOpen} onClose={onClose} title={mode === 'reset' ? t('setNewPassword') : mode === 'forgot' ? t('resetPasswordTitle') : mode === 'login' ? t('signInAccount') : t('createPurityAccount')}>
-            <div className="mx-auto w-full max-w-md px-1 pb-2" dir="ltr">
+            <div className="mx-auto w-full max-w-md px-1 pb-2" dir={language === 'ar' ? 'rtl' : 'ltr'}>
                 <div className="mb-5">
                     <span className="text-xs font-black uppercase text-primary-600">{t('account')}</span>
                     <h1 className="mt-2 text-2xl font-black text-teal-950">{mode === 'reset' ? t('chooseNewPassword') : mode === 'forgot' ? t('recoverAccount') : mode === 'login' ? t('welcomeBack') : t('createYourAccount')}</h1>
@@ -158,7 +158,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({ isOpen, on
                             <button type="button" onClick={() => setShowPassword(value => !value)} className="text-gray-400 hover:text-gray-700" aria-label={showPassword ? t('hidePassword') : t('showPassword')}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button>
                         </span>
                     </label>}
-                    {mode === 'login' && <button type="button" onClick={() => { setMode('forgot'); setError(''); setNotice(''); setEmail(identifier); }} className="-mt-2 text-left text-xs font-bold text-primary-700 hover:text-primary-900">{t('forgotPassword')}</button>}
+                    {mode === 'login' && <button type="button" onClick={() => { setMode('forgot'); setError(''); setNotice(''); setEmail(identifier); }} className={`-mt-2 ${language === 'ar' ? 'text-right' : 'text-left'} text-xs font-bold text-primary-700 hover:text-primary-900`}>{t('forgotPassword')}</button>}
                     {mode === 'signup' && <label className="flex items-start gap-2 text-xs font-medium leading-5 text-gray-600"><input type="checkbox" checked={acceptedTerms} onChange={event => setAcceptedTerms(event.target.checked)} className="mt-1 h-4 w-4 accent-primary-700" required /><span>{t('agreeTerms')} <Link to="/terms" target="_blank" className="font-black text-primary-700 underline">{t('termsOfUse')}</Link> {t('and')} <Link to="/privacy" target="_blank" className="font-black text-primary-700 underline">{t('privacyPolicy')}</Link>.</span></label>}
                     <button type="submit" disabled={isLoading} className="w-full rounded-xl bg-primary-700 py-3.5 text-sm font-black text-white shadow-lg shadow-primary-700/20 transition hover:bg-primary-800 disabled:cursor-not-allowed disabled:opacity-60">
                         {isLoading ? t('pleaseWait') : mode === 'login' ? t('signInSecurely') : mode === 'signup' ? t('createAccount') : mode === 'forgot' ? t('sendResetLink') : t('updatePassword')}

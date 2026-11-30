@@ -5,7 +5,7 @@ import { useLanguage } from '../../context/LanguageContext';
 
 export const CustomerAccountTabs: React.FC = () => {
     const location = useLocation();
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const tabs = [
         { to: '/dashboard', label: t('dashboard'), detail: t('customerDashboard'), icon: LayoutDashboard },
         { to: '/bookings', label: t('myBookings'), detail: t('reviewHistory'), icon: CalendarDays },
@@ -24,7 +24,8 @@ export const CustomerAccountTabs: React.FC = () => {
                             key={to}
                             to={to}
                             aria-current={active ? 'page' : undefined}
-                            className={`flex min-w-0 items-center gap-2 rounded-lg px-2.5 py-2.5 text-left transition md:gap-3 md:px-3 md:py-3 ${active ? 'bg-slate-950 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950'}`}
+                            dir={language === 'ar' ? 'rtl' : 'ltr'}
+                            className={`flex min-w-0 items-center gap-2 rounded-lg px-2.5 py-2.5 ${language === 'ar' ? 'text-right' : 'text-left'} transition md:gap-3 md:px-3 md:py-3 ${active ? 'bg-slate-950 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950'}`}
                         >
                             <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md ${active ? 'bg-primary-500/20 text-primary-200' : 'bg-primary-50 text-primary-700'}`}>
                                 <Icon size={16} />

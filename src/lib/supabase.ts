@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { getCurrentLanguageCode } from './language';
 
 // القيم المؤقتة للتطوير - ستعمل بعد إضافة قيم Supabase الحقيقية
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://placeholder.supabase.co';
@@ -38,7 +39,11 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     // Booking status is mutable data. Do not let the browser or an installed
     // PWA serve an older REST response after an admin changes the status.
     global: {
-        fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' }),
+        fetch: (input, init) => {
+            const headers = new Headers(init?.headers || (input instanceof Request ? input.headers : undefined));
+            headers.set('Accept-Language', getCurrentLanguageCode());
+            return fetch(input, { ...init, headers, cache: 'no-store' });
+        },
     },
 });
 export const isSupabaseConfigured = () => isConfigured;

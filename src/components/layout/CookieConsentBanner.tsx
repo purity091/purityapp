@@ -52,7 +52,7 @@ const loadOptionalAnalytics = () => {
 };
 
 export const CookieConsentBanner: React.FC = () => {
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const [consent, setConsent] = useState<CookieConsent>(() => {
         try {
             const value = localStorage.getItem(COOKIE_CONSENT_KEY);
@@ -80,7 +80,7 @@ export const CookieConsentBanner: React.FC = () => {
     if (consent !== null) return null;
 
     return (
-        <aside className="fixed inset-x-3 bottom-20 z-[80] rounded-2xl border border-gray-200 bg-white p-4 shadow-2xl md:inset-x-auto md:bottom-4 md:left-4 md:max-w-xl" role="dialog" aria-label={t('cookiePreferences')} dir="ltr">
+        <aside className="fixed inset-x-3 bottom-20 z-[80] rounded-2xl border border-gray-200 bg-white p-4 shadow-2xl md:inset-x-auto md:bottom-4 md:left-4 md:max-w-xl" role="dialog" aria-label={t('cookiePreferences')} dir={language === 'ar' ? 'rtl' : 'ltr'}>
             <p className="text-sm font-black text-gray-900">{t('privacyRespect')}</p>
             <p className="mt-1 text-xs font-medium leading-5 text-gray-600">{t('cookieDescription')} <Link to="/privacy" className="font-black text-primary-700 underline">{t('privacyPolicy')}</Link> {t('and')} <Link to="/cookies" className="font-black text-primary-700 underline">{t('cookies')}</Link>.</p>
             <div className="mt-3 flex flex-wrap gap-2">

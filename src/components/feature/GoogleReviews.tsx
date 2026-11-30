@@ -39,6 +39,13 @@ const reviewCopy = (language: string) => language === 'fr'
             unavailable: 'समीक्षाएं अस्थायी रूप से उपलब्ध नहीं हैं।',
             loading: 'समीक्षाएं लोड हो रही हैं...'
         }
+        : language === 'ar'
+            ? {
+                count: (value: number) => `${value} تقييمات موثّقة`,
+                empty: 'ستظهر التقييمات الموثّقة بعد إتمام الحجوزات.',
+                unavailable: 'التقييمات غير متاحة مؤقتاً.',
+                loading: 'جارٍ تحميل التقييمات...'
+            }
         : {
             count: (value: number) => `${value} verified reviews`,
             empty: 'Verified reviews will appear after completed bookings.',

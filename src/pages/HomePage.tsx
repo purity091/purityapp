@@ -475,7 +475,7 @@ const MobileToolsDrawer: React.FC<MobileToolsDrawerProps> = ({
     onClearAll,
     categoryLabels,
 }) => {
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     if (!isOpen) return null;
 
     const selectClass = 'mt-1 block h-9 w-full rounded-lg border border-gray-300 bg-gray-50 px-2.5 text-xs font-bold text-gray-900 outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-500/15';
@@ -498,7 +498,7 @@ const MobileToolsDrawer: React.FC<MobileToolsDrawerProps> = ({
     return (
         <div className="fixed inset-0 z-[70] md:hidden" role="dialog" aria-modal="true" aria-label={`${t('services')} & ${t('filters')}`}>
             <button type="button" aria-label={t('close')} className="absolute inset-0 bg-black/35" onClick={onClose} />
-            <aside className="absolute right-0 top-0 flex h-full w-[min(88vw,22rem)] flex-col bg-white shadow-2xl">
+            <aside dir={language === 'ar' ? 'rtl' : 'ltr'} className={`absolute ${language === 'ar' ? 'left-0' : 'right-0'} top-0 flex h-full w-[min(88vw,22rem)] flex-col bg-white shadow-2xl`}>
                 <div className="flex h-12 shrink-0 items-center justify-between border-b border-gray-200 px-3">
                     <div className="flex items-center gap-2">
                         <SlidersHorizontal size={16} className="text-primary-700" />
@@ -516,9 +516,9 @@ const MobileToolsDrawer: React.FC<MobileToolsDrawerProps> = ({
                             <span className="text-[10px] font-bold text-gray-500">{totalResults} {t('available')}</span>
                         </div>
                         <div className="grid grid-cols-2 gap-1.5">
-                            <button type="button" onClick={() => chooseCategory('All')} className={`rounded-lg border px-2 py-2 text-left text-[11px] font-bold ${selectedCategory === 'All' ? 'border-primary-600 bg-primary-50 text-primary-900' : 'border-gray-200 bg-gray-50 text-gray-800'}`}>{t('allServices')}</button>
+                            <button type="button" onClick={() => chooseCategory('All')} className={`rounded-lg border px-2 py-2 ${language === 'ar' ? 'text-right' : 'text-left'} text-[11px] font-bold ${selectedCategory === 'All' ? 'border-primary-600 bg-primary-50 text-primary-900' : 'border-gray-200 bg-gray-50 text-gray-800'}`}>{t('allServices')}</button>
                             {CATEGORIES.map(category => (
-                                <button type="button" key={category} onClick={() => chooseCategory(category)} className={`truncate rounded-lg border px-2 py-2 text-left text-[11px] font-bold ${selectedCategory === category ? 'border-primary-600 bg-primary-50 text-primary-900' : 'border-gray-200 bg-gray-50 text-gray-800'}`}>{categoryLabels[category] || category}</button>
+                                <button type="button" key={category} onClick={() => chooseCategory(category)} className={`truncate rounded-lg border px-2 py-2 ${language === 'ar' ? 'text-right' : 'text-left'} text-[11px] font-bold ${selectedCategory === category ? 'border-primary-600 bg-primary-50 text-primary-900' : 'border-gray-200 bg-gray-50 text-gray-800'}`}>{categoryLabels[category] || category}</button>
                             ))}
                         </div>
                     </section>

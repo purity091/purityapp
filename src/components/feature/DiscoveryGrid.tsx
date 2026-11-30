@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import { Star, TrendingUp, ChevronLeft, ChevronRight, Heart, Gift, Navigation } from 'lucide-react';
 import { Service } from '../../types';
 import { SafeImage } from '../ui/SafeImage';
-import { getPricePresentation, getPriceUnitLabel } from '../../lib/pricing';
+import { formatCurrency, formatPriceWithUnit, getPricePresentation, getPriceUnitLabel } from '../../lib/pricing';
 import { useWishlist } from '../../context/WishlistContext';
 import { useLanguage } from '../../context/LanguageContext';
 
@@ -74,6 +74,7 @@ const GrouponCard = ({ service, onSelect, isGrid = false }: { service: Service; 
     const { wishlistIds, toggleWishlist } = useWishlist();
     const { language, t } = useLanguage();
     const isWishlisted = wishlistIds.includes(service.id);
+    const isArabic = language === 'ar';
 
     const handleWishlist = (event: React.MouseEvent<HTMLButtonElement>) => {
         event.stopPropagation();
@@ -93,7 +94,8 @@ const GrouponCard = ({ service, onSelect, isGrid = false }: { service: Service; 
             role="button"
             tabIndex={0}
             aria-label={`${t('confirmBookNow')}: ${service.name}`}
-                    className={`group relative flex cursor-pointer flex-col gap-3 rounded-2xl bg-white p-2.5 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 ${
+            dir={isArabic ? 'rtl' : 'ltr'}
+            className={`group relative flex cursor-pointer flex-col gap-3 rounded-2xl bg-white p-2.5 ${isArabic ? 'text-right' : 'text-left'} shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 ${
                 isGrid ? 'w-full' : 'flex-none w-[82vw] max-w-[270px] snap-start sm:w-[310px]'
             }`}
         >
@@ -106,7 +108,7 @@ const GrouponCard = ({ service, onSelect, isGrid = false }: { service: Service; 
                 />
 
                 {/* Top-Left Badge - High Contrast */}
-                <span className="absolute left-2.5 top-2.5 flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-[11px] font-black text-gray-900 shadow-md">
+                <span className={`absolute ${isArabic ? 'right-2.5' : 'left-2.5'} top-2.5 flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-[11px] font-black text-gray-900 shadow-md`}>
                     <Gift size={12} className="text-pink-600" />
                     <span className="truncate max-w-[120px] text-gray-900">{service.offerTag || t('popularDeal')}</span>
                 </span>
@@ -116,7 +118,7 @@ const GrouponCard = ({ service, onSelect, isGrid = false }: { service: Service; 
                     onClick={handleWishlist}
                     aria-label={isWishlisted ? `${t('removeFromWishlist')}: ${service.name}` : `${t('addToWishlist')}: ${service.name}`}
                     title={isWishlisted ? t('removeFromWishlist') : t('addToWishlist')}
-                    className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-md transition-all hover:scale-110 active:scale-95 group/heart"
+                    className={`absolute ${isArabic ? 'left-2.5' : 'right-2.5'} top-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-md transition-all hover:scale-110 active:scale-95 group/heart`}
                 >
                     <Heart size={15} className={isWishlisted ? 'text-red-600 fill-red-600' : 'text-gray-900 group-hover/heart:text-red-600 group-hover/heart:fill-red-600 transition-colors'} />
                 </button>
@@ -144,28 +146,37 @@ const GrouponCard = ({ service, onSelect, isGrid = false }: { service: Service; 
                 </div>
 
                 {/* Rating Row */}
-                <div className="inline-flex items-center gap-1 mt-0.5">
+                <div className="flex w-full items-center justify-start gap-1 mt-0.5" dir={isArabic ? 'rtl' : 'ltr'}>
                     {service.reviewCount ? <>
                         <div className="flex items-center gap-0.5 text-amber-500" aria-label={`${service.rating} / 5`}>
                             {[1, 2, 3, 4, 5].map((i) => <Star key={i} size={12} className={i <= Math.round(service.rating) ? 'text-amber-500 fill-amber-500' : 'text-gray-300'} />)}
                         </div>
                         <span className="text-xs font-black text-slate-950">{service.rating.toFixed(1)}</span>
                         <span className="text-xs font-semibold text-slate-600">({service.reviewCount})</span>
-                    </> : <span className="text-[11px] font-semibold text-slate-500">{language === 'fr' ? 'Aucun avis vérifié' : language === 'hi' ? 'अभी कोई सत्यापित समीक्षा नहीं' : 'No verified reviews yet'}</span>}
+                    </> : <span className="text-[11px] font-semibold text-slate-500">{language === 'fr' ? 'Aucun avis vérifié' : language === 'hi' ? 'अभी कोई सत्यापित समीक्षा नहीं' : language === 'ar' ? 'لا توجد تقييمات موثّقة بعد' : 'No verified reviews yet'}</span>}
                 </div>
 
                 {/* Pricing Block (Groupon Exact Style with Ultra-High Contrast) */}
                 <div className="mt-1 flex flex-col gap-0.5">
-                    <div className="flex items-baseline gap-1.5 flex-wrap">
-                        {/* Original Price */}
-                        {originalPrice && <span className="text-xs font-semibold text-slate-500 line-through decoration-slate-400">AED {originalPrice}</span>}
+                    <div className="flex w-full flex-col items-start gap-1" dir={isArabic ? 'rtl' : 'ltr'}>
+                        <div className="flex w-full flex-wrap items-baseline justify-start gap-1.5">
+                            {/* Original Price */}
+                            {originalPrice && <span dir="ltr" className="text-xs font-semibold text-slate-500 line-through decoration-slate-400">{formatCurrency(originalPrice, language)}</span>}
 
-                        {/* Sell Price */}
-                        <span className="text-base font-black text-emerald-700">AED {service.price}</span>
+                            {/* Keep Arabic price and unit together so RTL cannot reorder them. */}
+                            {isArabic ? (
+                                <span dir="rtl" className="text-base font-black text-emerald-700">
+                                    {formatPriceWithUnit(service.price, getPriceUnitLabel(service, language), language)}
+                                </span>
+                            ) : (
+                                <>
+                                    <span dir="ltr" className="text-base font-black text-emerald-700">{formatCurrency(service.price, language)}</span>
+                                    <span className="text-[11px] font-semibold text-slate-700">{getPriceUnitLabel(service, language)}</span>
+                                </>
+                            )}
+                        </div>
 
-                        <span className="text-[11px] font-semibold text-slate-700">{getPriceUnitLabel(service, language)}</span>
-
-                        {/* Discount Badge */}
+                        {/* Keep the discount on its own line for a clearer price hierarchy. */}
                         {discount > 0 && <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 text-[11px] font-black text-emerald-800">-{discount}%</span>}
                     </div>
                 </div>

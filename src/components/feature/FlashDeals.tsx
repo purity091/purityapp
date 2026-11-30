@@ -4,7 +4,7 @@ import { Service } from '../../types';
 import { SafeImage } from '../ui/SafeImage';
 import { useCatalog } from '../../context/CatalogContext';
 import { useWishlist } from '../../context/WishlistContext';
-import { getPricePresentation, getPriceUnitLabel } from '../../lib/pricing';
+import { formatCurrency, formatPriceWithUnit, getPricePresentation, getPriceUnitLabel } from '../../lib/pricing';
 import { useLanguage } from '../../context/LanguageContext';
 
 interface FlashDealsProps {
@@ -32,6 +32,7 @@ export const FlashDeals: React.FC<FlashDealsProps> = ({ onSelect }) => {
             <div className="flex w-full gap-4 overflow-x-auto overscroll-x-contain px-1 pb-2 snap-x snap-mandatory no-scrollbar">
                 {packages.map((deal) => {
                     const { originalPrice, discount } = getPricePresentation(deal);
+                    const isArabic = language === 'ar';
 
                     return (
                         <div
@@ -47,7 +48,8 @@ export const FlashDeals: React.FC<FlashDealsProps> = ({ onSelect }) => {
                             role="button"
                             tabIndex={0}
                             aria-label={`${t('confirmBookNow')}: ${deal.name}`}
-                            className="group relative flex w-[82vw] max-w-[282px] flex-none snap-start flex-col gap-3 rounded-2xl bg-white p-2.5 text-left shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-2 focus-visible:ring-offset-white sm:w-[310px]"
+                            dir={isArabic ? 'rtl' : 'ltr'}
+                            className={`group relative flex w-[82vw] max-w-[282px] flex-none snap-start flex-col gap-3 rounded-2xl bg-white p-2.5 ${isArabic ? 'text-right' : 'text-left'} shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-2 focus-visible:ring-offset-white sm:w-[310px]`}
                         >
                             {/* 1. Image Container (Aspect-Video 16:9 ratio) */}
                             <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-xl bg-slate-100 shadow-sm">
@@ -58,7 +60,7 @@ export const FlashDeals: React.FC<FlashDealsProps> = ({ onSelect }) => {
                                 />
 
                                 {/* Top-Left Badge */}
-                                <span className="absolute left-2.5 top-2.5 flex items-center gap-1 rounded-lg bg-white/95 px-2 py-1 text-[10px] font-black text-slate-900 shadow-md backdrop-blur-sm">
+                                <span className={`absolute ${isArabic ? 'right-2.5' : 'left-2.5'} top-2.5 flex items-center gap-1 rounded-lg bg-white/95 px-2 py-1 text-[10px] font-black text-slate-900 shadow-md backdrop-blur-sm`}>
                                     <Gift size={12} className="text-primary-600" aria-hidden="true" />
                                     <span className="max-w-[120px] truncate">{deal.offerTag}</span>
                                 </span>
@@ -89,31 +91,40 @@ export const FlashDeals: React.FC<FlashDealsProps> = ({ onSelect }) => {
                                 </div>
 
                                 {/* Rating Row */}
-                                <div className="inline-flex items-center gap-1 mt-0.5">
+                                <div className="flex w-full items-center justify-start gap-1 mt-0.5" dir={isArabic ? 'rtl' : 'ltr'}>
                                     {deal.reviewCount ? <>
                                         <div className="flex items-center gap-0.5 text-amber-500" aria-label={`${deal.rating} / 5`}>
                                             {[1, 2, 3, 4, 5].map((i) => <Star key={i} size={12} className={i <= Math.round(deal.rating) ? 'text-amber-500 fill-amber-500' : 'text-gray-300'} />)}
                                         </div>
                                         <span className="text-xs font-black text-slate-950">{deal.rating.toFixed(1)}</span>
                                         <span className="text-xs font-semibold text-slate-600">({deal.reviewCount})</span>
-                                    </> : <span className="text-[11px] font-semibold text-slate-500">{language === 'fr' ? 'Aucun avis vérifié' : language === 'hi' ? 'अभी कोई सत्यापित समीक्षा नहीं' : 'No verified reviews yet'}</span>}
+                                    </> : <span className="text-[11px] font-semibold text-slate-500">{language === 'fr' ? 'Aucun avis vérifié' : language === 'hi' ? 'अभी कोई सत्यापित समीक्षा नहीं' : language === 'ar' ? 'لا توجد تقييمات موثّقة بعد' : 'No verified reviews yet'}</span>}
                                 </div>
 
                                 {/* Pricing Block */}
                                 <div className="mt-1 flex flex-col gap-1">
-                                    <div className="flex items-baseline gap-1.5 flex-wrap">
-                                        {/* Original price */}
-                                        {originalPrice && <span className="text-xs font-semibold text-slate-500 line-through decoration-slate-400">AED {originalPrice}</span>}
+                                    <div className="flex w-full flex-col items-start gap-1" dir={isArabic ? 'rtl' : 'ltr'}>
+                                        <div className="flex w-full flex-wrap items-baseline justify-start gap-1.5">
+                                            {/* Original price */}
+                                            {originalPrice && <span dir="ltr" className="text-xs font-semibold text-slate-500 line-through decoration-slate-400">{formatCurrency(originalPrice, language)}</span>}
 
-                                        {/* Sell price */}
-                                        <span className="text-base font-black text-emerald-700">AED {deal.price}</span>
+                                            {/* Keep Arabic price and unit together so RTL cannot reorder them. */}
+                                            {isArabic ? (
+                                                <span dir="rtl" className="text-base font-black text-emerald-700">
+                                                    {formatPriceWithUnit(deal.price, getPriceUnitLabel(deal, language), language)}
+                                                </span>
+                                            ) : (
+                                                <>
+                                                    <span dir="ltr" className="text-base font-black text-emerald-700">{formatCurrency(deal.price, language)}</span>
+                                                    <span className="text-[11px] font-semibold text-slate-700">{getPriceUnitLabel(deal, language)}</span>
+                                                </>
+                                            )}
+                                        </div>
 
-                                        <span className="text-[11px] font-semibold text-slate-700">{getPriceUnitLabel(deal, language)}</span>
-
-                                        {/* Discount badge */}
+                                        {/* Keep the discount on its own line for a clearer price hierarchy. */}
                                         {discount > 0 && <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 text-[11px] font-black text-emerald-800">-{discount}%</span>}
                                     </div>
-                                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-primary-700">
+                                    <span className={`inline-flex items-center gap-1 text-[11px] font-bold text-primary-700 ${isArabic ? 'flex-row-reverse' : ''}`}>
                                         {t('viewPackage')} <ArrowUpRight size={13} aria-hidden="true" />
                                     </span>
                                 </div>
@@ -131,7 +142,7 @@ export const FlashDeals: React.FC<FlashDealsProps> = ({ onSelect }) => {
 
 const WishlistButton = ({ serviceId, serviceName }: { serviceId: string; serviceName: string }) => {
     const { wishlistIds, toggleWishlist } = useWishlist();
-    const { t } = useLanguage();
+    const { language, t } = useLanguage();
     const isWishlisted = wishlistIds.includes(serviceId);
 
     const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -145,7 +156,7 @@ const WishlistButton = ({ serviceId, serviceName }: { serviceId: string; service
             onClick={handleClick}
             aria-label={isWishlisted ? `${t('removeFromWishlist')}: ${serviceName}` : `${t('addToWishlist')}: ${serviceName}`}
             title={isWishlisted ? t('removeFromWishlist') : t('addToWishlist')}
-            className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-md transition-all hover:scale-110 active:scale-95 group/heart"
+            className={`absolute ${language === 'ar' ? 'left-2.5' : 'right-2.5'} top-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-md transition-all hover:scale-110 active:scale-95 group/heart`}
         >
             <Heart size={15} className={isWishlisted ? 'text-red-600 fill-red-600' : 'text-gray-900 group-hover/heart:text-red-600 group-hover/heart:fill-red-600 transition-colors'} />
         </button>

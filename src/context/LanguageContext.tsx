@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { DEFAULT_LANGUAGE, LANGUAGE_STORAGE_KEY, saveLanguageCode } from '../lib/language';
+import { arabicTranslations } from '../lib/arabicTranslations';
 
-export type Language = 'en' | 'fr' | 'hi';
+export type Language = 'en' | 'fr' | 'hi' | 'ar';
 
 export const supportedLanguages: Array<{ code: Language; label: string; nativeLabel: string }> = [
     { code: 'en', label: 'English', nativeLabel: 'English' },
@@ -8,7 +10,9 @@ export const supportedLanguages: Array<{ code: Language; label: string; nativeLa
     { code: 'hi', label: 'Hindi', nativeLabel: 'हिन्दी' },
 ];
 
-const translations = {
+supportedLanguages.push({ code: 'ar', label: 'Arabic', nativeLabel: '\u0627\u0644\u0639\u0631\u0628\u064a\u0629' });
+
+const baseTranslations = {
     en: {
         appointments: 'Appointments', myBookingsTitle: 'My bookings', bookingsDescription: 'Review your upcoming and previous service requests.', booking: 'booking', bookingsPlural: 'bookings', loadingBookings: 'Loading your bookings...', noBookingsYet: 'No bookings yet', firstBookingDescription: "You haven't booked a service yet. Explore our services and schedule your first appointment.", browseServices: 'Browse services', bookingNumber: 'Booking', total: 'Total', bookAgain: 'Book again', whatsapp: 'WhatsApp', dateLabel: 'Date', timeLabel: 'Time',
         accountLabel: 'Account', profileSettingsTitle: 'Profile settings', profileDescription: 'Manage your personal information and account security.', purityCustomer: 'Purity customer', customerAccount: 'Customer account', totalBookings: 'Total bookings', totalSpent: 'Total spent', noNewUpdates: 'No new updates', personalInformation: 'Personal information', contactDetailsDescription: 'Your contact details are used to manage bookings and updates.', profileDetails: 'Profile details', profileNameDescription: 'This name will be used on your booking records.', password: 'Password', leavePasswordEmpty: 'Leave this field empty if you do not want to change your password.', newPassword: 'New password', changesSavedSecurely: 'Changes are saved securely to your account.', savingChanges: 'Saving changes...', saveChanges: 'Save changes', accountUpdated: 'Account updated successfully.', passwordTooShort: 'New password must be at least 6 characters.', updateAccountFailed: 'Could not update your account.',
@@ -113,6 +117,11 @@ const translations = {
     },
 } as const;
 
+const translations = {
+    ...baseTranslations,
+    ar: arabicTranslations,
+};
+
 export type TranslationKey = keyof typeof translations.en;
 type LanguageContextValue = {
     language: Language;
@@ -120,14 +129,13 @@ type LanguageContextValue = {
     t: (key: TranslationKey) => string;
 };
 
-const STORAGE_KEY = 'purity-language';
-const isLanguage = (value: string | null): value is Language => value === 'en' || value === 'fr' || value === 'hi';
+const isLanguage = (value: string | null): value is Language => value === 'en' || value === 'fr' || value === 'hi' || value === 'ar';
 
 const detectLanguage = (): Language => {
     if (typeof window === 'undefined') return 'en';
     let saved: string | null = null;
     try {
-        saved = window.localStorage.getItem(STORAGE_KEY);
+        saved = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
     } catch {
         // Private browsing policies may deny storage; browser detection still works.
     }
@@ -135,7 +143,8 @@ const detectLanguage = (): Language => {
     const browserLanguages = [window.navigator.language, ...(window.navigator.languages || [])].map(value => value.toLowerCase());
     if (browserLanguages.some(value => value.startsWith('fr'))) return 'fr';
     if (browserLanguages.some(value => value.startsWith('hi'))) return 'hi';
-    return 'en';
+    if (browserLanguages.some(value => value.startsWith('ar'))) return 'ar';
+    return DEFAULT_LANGUAGE;
 };
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
@@ -146,7 +155,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const setLanguage = (nextLanguage: Language) => {
         setLanguageState(nextLanguage);
         try {
-            window.localStorage.setItem(STORAGE_KEY, nextLanguage);
+            saveLanguageCode(nextLanguage);
         } catch {
             // The in-memory selection remains active for this session.
         }
@@ -154,7 +163,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
     useEffect(() => {
         document.documentElement.lang = language;
-        document.documentElement.dir = 'ltr';
+        document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
         document.documentElement.setAttribute('data-language', language);
     }, [language]);
 

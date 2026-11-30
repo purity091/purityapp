@@ -6,7 +6,7 @@ import { useLanguage } from '../../context/LanguageContext';
 
 export const FAQSection: React.FC = () => {
     const [openIndex, setOpenIndex] = useState<number | null>(0);
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
 
     const faqs = [
         { question: t('faqNationality'), answer: t('faqNationalityAnswer') }, { question: t('faqSameCleaner'), answer: t('faqSameCleanerAnswer') },
@@ -39,7 +39,8 @@ export const FAQSection: React.FC = () => {
                                     type="button"
                                     onClick={() => setOpenIndex(isOpen ? null : index)}
                                     aria-expanded={isOpen}
-                                    className="flex w-full items-center justify-between gap-2 p-3 text-left text-xs font-extrabold text-gray-950 transition-colors hover:text-primary-800 focus:outline-none focus-visible:ring-4 focus-visible:ring-primary-500/15 md:gap-3 md:p-5 md:text-sm"
+                                    dir={language === 'ar' ? 'rtl' : 'ltr'}
+                                    className={`flex w-full items-center justify-between gap-2 p-3 ${language === 'ar' ? 'text-right' : 'text-left'} text-xs font-extrabold text-gray-950 transition-colors hover:text-primary-800 focus:outline-none focus-visible:ring-4 focus-visible:ring-primary-500/15 md:gap-3 md:p-5 md:text-sm`}
                                 >
                                     <span className="flex min-w-0 items-start gap-2 md:gap-3">
                                         <span className={`mt-0.5 flex h-4 min-w-4 items-center justify-center rounded text-[9px] font-black md:h-5 md:min-w-5 md:text-[10px] ${isOpen ? 'bg-primary-700 text-white' : 'bg-gray-100 text-gray-600'}`}>
@@ -59,7 +60,7 @@ export const FAQSection: React.FC = () => {
                                             transition={{ duration: 0.2 }}
                                             className="overflow-hidden"
                                         >
-                                            <p className="px-3 pb-3 pt-2 pl-9 text-[11px] font-medium leading-5 text-gray-700 md:pr-5 md:text-sm md:leading-6">
+                                            <p className={`px-3 pb-3 pt-2 ${language === 'ar' ? 'pr-9 md:pl-5' : 'pl-9 md:pr-5'} text-[11px] font-medium leading-5 text-gray-700 md:text-sm md:leading-6`}>
                                                 {faq.answer}
                                             </p>
                                         </motion.div>

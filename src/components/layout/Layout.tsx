@@ -6,6 +6,7 @@ import { DesktopPageHeader } from '../feature/DesktopPageHeader';
 import { CustomerAuthModal } from '../feature/CustomerAuthModal';
 import { CookieConsentBanner } from './CookieConsentBanner';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface LayoutProps {
     children: React.ReactNode;
@@ -17,6 +18,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, hideFooter = false }) 
     const location = useLocation();
     const navigate = useNavigate();
     const { passwordRecovery, clearPasswordRecovery } = useAuth();
+    const { language } = useLanguage();
     const isHomePage = location.pathname === '/';
     const appShell = 'mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8';
     const routeState = (location.state || {}) as { openAuth?: boolean; from?: string; authMode?: 'login' | 'signup' };
@@ -47,7 +49,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, hideFooter = false }) 
     };
 
     return (
-        <div dir="ltr" className="min-h-screen flex flex-col bg-white pb-20 md:pb-0">
+        <div dir={language === 'ar' ? 'rtl' : 'ltr'} className="min-h-screen flex flex-col bg-white pb-20 md:pb-0">
             {!isHomePage && (
                 <DesktopPageHeader
                     searchQuery={mobileSearchQuery}
