@@ -53,6 +53,8 @@ The storefront detects `fr`, `hi` and `ar` from the browser, allows manual selec
 
 The mobile app should request the base catalog and translation rows for the selected language plus `en`, then prefer the selected language and fall back to English. The same rule is used by the web storefront, so both clients read one Supabase database and display the same published records.
 
+For a single localized response, apply `supabase_localized_catalog_api.sql` after `supabase_reviews.sql` and call `POST /rest/v1/rpc/get_localized_catalog` with `Accept-Language: ar` (or pass `{ "p_language_code": "ar" }`). The response includes top-level `language`, `fallback_language`, and localized `categories`, `services`, `packages`, and `deals`; each record includes `language_code` to identify the selected translation or English fallback.
+
 ## Postman collection for mobile development
 
 The complete mobile API collection is available in `Purity-Supabase.postman_collection.json`, with a separate environment in `Purity-Supabase.postman_environment.json`. Import both files into Postman, select the environment, fill `supabase_url` and `anon_key`, then run `01 - Authentication > Sign In`. The test script stores `access_token`, `refresh_token` and `user_id` automatically for the remaining requests.
