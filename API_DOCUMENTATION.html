@@ -338,8 +338,9 @@ where email = 'admin@example.com';</pre></div>
           <tr><td><code>metadata</code></td><td>JSONB لحقول العرض مثل image وfeatures وoffer_tag.</td></tr>
         </tbody></table>
         <h3>8.3 أمثلة قراءة</h3>
-        <p><span class="method get">GET</span> <code class="endpoint">/rest/v1/catalog_items?select=*&amp;status=eq.published&amp;order=sort_order.asc</code></p>
-        <p><span class="method get">GET</span> <code class="endpoint">/rest/v1/deals?select=*&amp;status=eq.published&amp;order=sort_order.asc</code></p>
+        <p><span class="method get">GET</span> <code class="endpoint">/rest/v1/catalog_items?select=*&amp;status=eq.published&amp;order=sort_order.asc</code> (الأعمدة الأساسية باللغة الإنجليزية فقط)</p>
+        <p><span class="method get">GET</span> <code class="endpoint">/rest/v1/deals?select=*&amp;status=eq.published&amp;order=sort_order.asc</code> (الأعمدة الأساسية باللغة الإنجليزية فقط)</p>
+        <div class="warning"><code>Accept-Language</code> لا يترجم أعمدة جدول مباشرةً في PostgREST. للحصول على رد عربي موحّد استخدم <code>POST /rest/v1/rpc/get_localized_catalog</code> مع <code>Accept-Language: ar</code> أو body بقيمة <code>{"p_language_code":"ar"}</code>.</div>
         <div class="warning">الواجهة الحالية تستخدم الكتالوج المحلي كـ fallback إذا فشل استدعاء قاعدة البيانات. تطبيق الجوال يجب أن يتعامل مع response فارغ أو مؤقتًا يقرأ الكتالوج من DB فقط بعد التأكد من استيراد البيانات.</div>
       </section>
 

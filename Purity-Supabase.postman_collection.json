@@ -39,6 +39,7 @@
     { "key": "booking_id", "value": "" },
     { "key": "notification_id", "value": "" },
     { "key": "item_id", "value": "" },
+    { "key": "language_code", "value": "ar" },
     { "key": "client_request_id", "value": "" }
   ],
   "item": [
@@ -162,11 +163,17 @@
       "name": "02 - Public Catalog",
       "item": [
         {
-          "name": "List Published Services and Packages",
+          "name": "List Localized Catalog",
           "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{rest_url}}/catalog_items?select=id,slug,item_type,name,short_description,description,base_price,compare_at_price,currency,price_unit,rating,review_count,total_bookings,sort_order,metadata,catalog_categories(name),catalog_item_media(url,alt_text,is_primary,sort_order)&status=eq.published&deleted_at=is.null&order=sort_order.asc"
+            "method": "POST",
+            "header": [
+              { "key": "Accept-Language", "value": "{{language_code}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"p_language_code\": \"{{language_code}}\"\n}"
+            },
+            "url": "{{rest_url}}/rpc/get_localized_catalog"
           }
         },
         {
