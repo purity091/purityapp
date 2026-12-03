@@ -31,7 +31,7 @@ Customer accounts use Supabase Auth with a required email, UAE mobile number, an
 ```bash
 VITE_USE_SUPABASE=true
 VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=your-anon-key
+VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
 VITE_AUTH_REDIRECT_URL=https://your-domain.example/?reset=1
 ```
 
@@ -57,7 +57,7 @@ For a single localized response, apply `supabase_localized_catalog_api.sql` afte
 
 ## Postman collection for mobile development
 
-The complete mobile API collection is available in `Purity-Supabase.postman_collection.json`, with a separate environment in `Purity-Supabase.postman_environment.json`. Import both files into Postman, select the environment, fill `supabase_url` and `anon_key`, then run `01 - Authentication > Sign In`. The test script stores `access_token`, `refresh_token` and `user_id` automatically for the remaining requests.
+The complete mobile API collection is available in `Purity-Supabase.postman_collection.json`, with a separate environment in `Purity-Supabase.postman_environment.json`. Import both files into Postman, select the environment, fill `supabase_url` and the public `anon_key`/publishable key, then run `01 - Authentication > Sign In`. The test script stores `access_token`, `refresh_token` and `user_id` automatically for the remaining requests.
 
 The collection covers authentication, published catalog, deals, categories, service areas, customer profile, secure booking RPC, customer bookings, notifications, wishlist soft-delete, admin booking management, statistics and audit logs. Do not give the mobile developer `SUPABASE_SECRET_KEY`, `SUPABASE_SERVICE_ROLE_KEY` or `CRON_SECRET`.
 

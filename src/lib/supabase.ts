@@ -3,7 +3,12 @@ import { getCurrentLanguageCode } from './language';
 
 // القيم المؤقتة للتطوير - ستعمل بعد إضافة قيم Supabase الحقيقية
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://placeholder.supabase.co';
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'placeholder-key';
+// Supabase's newer projects expose a publishable key instead of the legacy
+// anon key. Both keys have the same public/client-side role, so support both
+// names while projects migrate.
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
+    || import.meta.env.VITE_SUPABASE_ANON_KEY
+    || 'placeholder-key';
 // A valid Supabase URL and key are enough to enable the data source. The
 // explicit flag can still disable it for a deliberate frontend-only build.
 const supabaseEnabled = import.meta.env.VITE_USE_SUPABASE !== 'false';

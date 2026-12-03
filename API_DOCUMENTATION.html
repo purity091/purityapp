@@ -58,7 +58,7 @@
         </div>
         <h3>مصادر التنفيذ</h3>
         <table><thead><tr><th>المسؤولية</th><th>الملف</th><th>ملاحظات</th></tr></thead><tbody>
-          <tr><td>إنشاء Supabase client</td><td><code>src/lib/supabase.ts</code></td><td>يستخدم <code>VITE_SUPABASE_URL</code> و<code>VITE_SUPABASE_ANON_KEY</code>.</td></tr>
+          <tr><td>إنشاء Supabase client</td><td><code>src/lib/supabase.ts</code></td><td>يستخدم <code>VITE_SUPABASE_URL</code> و<code>VITE_SUPABASE_PUBLISHABLE_KEY</code> (أو الاسم القديم <code>VITE_SUPABASE_ANON_KEY</code>).</td></tr>
           <tr><td>Auth</td><td><code>src/context/AuthContext.tsx</code></td><td>sign up / sign in / password reset / account update.</td></tr>
           <tr><td>Bookings</td><td><code>src/context/BookingContext.tsx</code></td><td>قراءة، إنشاء، تحديث إداري، حذف إداري، إشعارات، Realtime.</td></tr>
           <tr><td>Database contract</td><td><code>supabase_bookings.sql</code></td><td>الحجوزات، profiles، notifications، admin audit log.</td></tr>
