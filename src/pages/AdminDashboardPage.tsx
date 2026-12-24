@@ -33,6 +33,8 @@ import {
     LogOut,
     MapPin,
     MessageCircle,
+    PanelLeftClose,
+    PanelLeftOpen,
     Phone,
     RefreshCw,
     Search,
@@ -448,27 +450,46 @@ export const AdminDashboardPage: React.FC = () => {
 
 export const AdminNavigation: React.FC = () => {
     const location = useLocation();
+    const [isCollapsed, setIsCollapsed] = useState(() => {
+        if (typeof window === 'undefined') return false;
+        return window.localStorage.getItem('purity-admin-sidebar-collapsed') === 'true';
+    });
+
+    const toggleSidebar = () => {
+        setIsCollapsed(previous => {
+            const next = !previous;
+            window.localStorage.setItem('purity-admin-sidebar-collapsed', String(next));
+            return next;
+        });
+    };
 
     return <>
-        <aside className="hidden w-56 shrink-0 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm lg:block" aria-label="Admin controls">
-            <div className="px-3 pb-3 pt-2">
-                <p className="text-[10px] font-bold uppercase text-slate-600">Workspace</p>
-                <p className="mt-1 text-sm font-semibold text-slate-950">Manage Purity</p>
+        <aside className={`hidden shrink-0 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm transition-[width] duration-200 lg:block ${isCollapsed ? 'w-[4.5rem]' : 'w-56'}`} aria-label="Admin controls">
+            <div className={`flex items-center pb-3 pt-2 ${isCollapsed ? 'justify-center px-1' : 'justify-between gap-2 px-3'}`}>
+                {!isCollapsed && <div className="min-w-0">
+                    <p className="text-[10px] font-bold uppercase text-slate-600">Workspace</p>
+                    <p className="mt-1 truncate text-sm font-semibold text-slate-950">Manage Purity</p>
+                </div>}
+                <button type="button" onClick={toggleSidebar} aria-expanded={!isCollapsed} aria-label={isCollapsed ? 'Expand admin sidebar' : 'Collapse admin sidebar'} title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:border-primary-300 hover:bg-primary-50 hover:text-primary-800">
+                    {isCollapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
+                </button>
             </div>
             <nav className="space-y-1 border-t border-slate-100 pt-2">
                 {adminTabs.map(({ label, icon: Icon, to, soon }) => {
                     const active = to ? location.pathname === to : false;
-                    const content = <><Icon size={16} className={active ? 'text-primary-700' : 'text-slate-500'} /><span className="min-w-0 flex-1 truncate">{label}</span>{soon && <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[9px] font-bold text-slate-600">Soon</span>}</>;
-                    return to ? <Link key={label} to={to} aria-current={active ? 'page' : undefined} className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs font-semibold transition ${active ? 'bg-primary-50 text-primary-800' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950'}`}>{content}</Link> : <button key={label} type="button" disabled aria-disabled="true" className="flex w-full cursor-not-allowed items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-slate-600">{content}</button>;
+                    const content = <><Icon size={16} className={active ? 'text-primary-700' : 'text-slate-500'} /><span className={isCollapsed ? 'sr-only' : 'min-w-0 flex-1 truncate'}>{label}</span>{!isCollapsed && soon && <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[9px] font-bold text-slate-600">Soon</span>}</>;
+                    const itemClassName = `flex w-full items-center gap-2.5 rounded-lg py-2.5 text-left text-xs font-semibold transition ${isCollapsed ? 'justify-center px-2' : 'px-3'} ${active ? 'bg-primary-50 text-primary-800' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950'}`;
+                    return to ? <Link key={label} to={to} aria-current={active ? 'page' : undefined} aria-label={isCollapsed ? label : undefined} title={isCollapsed ? label : undefined} className={itemClassName}>{content}</Link> : <button key={label} type="button" disabled aria-disabled="true" aria-label={isCollapsed ? label : undefined} title={isCollapsed ? label : undefined} className={`${itemClassName} cursor-not-allowed`}>{content}</button>;
                 })}
             </nav>
         </aside>
 
-        <nav className="flex w-full gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1 shadow-sm lg:hidden" aria-label="Admin controls">
+        <nav className="flex w-full flex-wrap gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm lg:hidden" aria-label="Admin controls">
             {adminTabs.map(({ label, icon: Icon, to, soon }) => {
                 const active = to ? location.pathname === to : false;
                 const content = <><Icon size={15} /><span>{label}</span>{soon && <span className="rounded-md bg-slate-100 px-1 py-0.5 text-[9px] font-bold text-slate-600">Soon</span>}</>;
-                return to ? <Link key={label} to={to} aria-current={active ? 'page' : undefined} className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition ${active ? 'bg-primary-50 text-primary-800' : 'text-slate-600 hover:bg-slate-50'}`}>{content}</Link> : <button key={label} type="button" disabled aria-disabled="true" className="inline-flex shrink-0 cursor-not-allowed items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-slate-600">{content}</button>;
+                const itemClassName = `inline-flex min-w-0 flex-1 basis-[140px] items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-center text-xs font-semibold transition ${active ? 'bg-primary-50 text-primary-800' : 'text-slate-600 hover:bg-slate-50'}`;
+                return to ? <Link key={label} to={to} aria-current={active ? 'page' : undefined} className={itemClassName}>{content}</Link> : <button key={label} type="button" disabled aria-disabled="true" className={`${itemClassName} cursor-not-allowed`}>{content}</button>;
             })}
         </nav>
     </>
