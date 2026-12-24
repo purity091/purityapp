@@ -361,7 +361,7 @@ export const AdminDashboardPage: React.FC = () => {
     return (
         <div className="min-h-screen bg-slate-50 pb-16 text-slate-950" dir="ltr">
             <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-xl">
-                <div className="mx-auto flex min-h-16 max-w-[1280px] items-center justify-between gap-4 px-4 py-3 md:px-6">
+                <div className="mx-auto flex min-h-16 max-w-none items-center justify-between gap-4 px-4 py-3 md:px-6">
                     <div className="flex min-w-0 items-center gap-3">
                         <img src="/logo.png" alt="Purity logo" width={40} height={40} className="h-10 w-10 shrink-0 rounded-xl object-contain shadow-sm" />
                         <div className="min-w-0">
@@ -380,7 +380,7 @@ export const AdminDashboardPage: React.FC = () => {
                 </div>
             </header>
 
-            <div className="mx-auto flex max-w-[1280px] flex-col gap-5 px-4 py-6 md:px-6 md:py-9 lg:flex-row lg:items-start lg:gap-6">
+            <div className="mx-auto flex max-w-none flex-col gap-5 px-4 py-6 md:px-6 md:py-9 lg:flex-row lg:items-start lg:gap-6">
                 <AdminNavigation />
                 <main className="min-w-0 flex-1">
                 <section className="mb-4 rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-sm md:px-5">
