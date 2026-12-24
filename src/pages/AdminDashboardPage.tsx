@@ -69,6 +69,9 @@ const adminSortByColumn: Record<string, AdminBookingSort> = {
     status: 'status',
 };
 
+type TableDensity = 'comfortable' | 'compact';
+const TABLE_VIEW_STORAGE_KEY = 'purity-admin-bookings-table-view';
+
 const adminTabs = [
     { label: 'Bookings', icon: CalendarDays, to: '/admin/dashboard', soon: false },
     { label: 'Audit log', icon: ClipboardList, to: '/admin/audit-log', soon: false },
@@ -120,8 +123,29 @@ export const AdminDashboardPage: React.FC = () => {
     const [deletingBookingId, setDeletingBookingId] = useState<string | null>(null);
     const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
     const [sorting, setSorting] = useState<SortingState>([{ id: 'appointment', desc: true }]);
-    const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
+    const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(() => {
+        if (typeof window === 'undefined') return {};
+        try {
+            const stored = JSON.parse(window.localStorage.getItem(TABLE_VIEW_STORAGE_KEY) || '{}');
+            return stored && typeof stored === 'object' && stored.columnVisibility ? stored.columnVisibility : {};
+        } catch {
+            return {};
+        }
+    });
+    const [tableDensity, setTableDensity] = useState<TableDensity>(() => {
+        if (typeof window === 'undefined') return 'comfortable';
+        try {
+            const stored = JSON.parse(window.localStorage.getItem(TABLE_VIEW_STORAGE_KEY) || '{}');
+            return stored?.density === 'compact' ? 'compact' : 'comfortable';
+        } catch {
+            return 'comfortable';
+        }
+    });
     const [isColumnsMenuOpen, setIsColumnsMenuOpen] = useState(false);
+
+    useEffect(() => {
+        window.localStorage.setItem(TABLE_VIEW_STORAGE_KEY, JSON.stringify({ columnVisibility, density: tableDensity }));
+    }, [columnVisibility, tableDensity]);
 
     useEffect(() => {
         const timer = window.setTimeout(() => setAdminFilters({ scope: bookingScope, status: bookingScope === 'archived' ? 'all' : filterStatus, search: searchTerm.trim().length >= 2 ? searchTerm.trim() : '' }), 350);
@@ -249,15 +273,15 @@ export const AdminDashboardPage: React.FC = () => {
     const renderActions = useCallback((booking: Booking, compact = false) => {
         const isBusy = actionState?.id === booking.id;
         return (
-            <div className={`flex items-center gap-2 ${compact ? 'flex-wrap' : ''}`}>
+            <div className={`flex items-center gap-1.5 ${compact ? 'flex-wrap' : ''}`}>
                 <button type="button" onClick={() => setSelectedBookingId(booking.id)} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-primary-300 hover:bg-primary-50" title="Review booking details">
                     <Eye size={14} /> {!compact && 'Review'}
                 </button>
-                {generateMapLink(booking) && <a href={generateMapLink(booking) || '#'} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-2 text-xs font-black text-blue-700 transition hover:bg-blue-100" title="Open customer location in Google Maps">
-                    <MapPin size={14} /> {!compact && 'Map'}
+                {generateMapLink(booking) && <a href={generateMapLink(booking) || '#'} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2 py-1.5 text-[11px] font-black text-blue-700 transition hover:bg-blue-100" title="Open customer location in Google Maps">
+                    <MapPin size={13} /> {!compact && 'Map'}
                 </a>}
-                <a href={generateWhatsAppLink(booking)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-2 text-xs font-black text-emerald-700 transition hover:bg-emerald-100" title="Contact customer on WhatsApp">
-                    <MessageCircle size={14} /> {!compact && 'WhatsApp'}
+                <a href={generateWhatsAppLink(booking)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-1.5 text-[11px] font-black text-emerald-700 transition hover:bg-emerald-100" title="Contact customer on WhatsApp">
+                    <MessageCircle size={13} /> {!compact && 'WhatsApp'}
                 </a>
                 {booking.status === 'pending' && <>
                     <button type="button" disabled={isBusy} onClick={() => changeStatus(booking, 'confirmed')} className="inline-flex items-center gap-1.5 rounded-lg bg-primary-700 px-3 py-2 text-xs font-black text-white shadow-sm transition hover:bg-primary-800 disabled:cursor-wait disabled:opacity-60" title="Approve booking">
@@ -406,10 +430,25 @@ export const AdminDashboardPage: React.FC = () => {
                                 <input type="search" value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder="Search name, phone or booking ID" className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-3 text-sm outline-none transition placeholder:text-slate-500 focus:border-primary-500 focus:bg-white focus:ring-2 focus:ring-primary-100" />
                             </div>
                             <div className="relative shrink-0">
-                                <button type="button" onClick={() => setIsColumnsMenuOpen(value => !value)} aria-expanded={isColumnsMenuOpen} className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-primary-300 hover:bg-primary-50 sm:w-auto"><Columns3 size={15} /> Columns</button>
-                                {isColumnsMenuOpen && <div className="absolute right-0 top-11 z-20 w-56 rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
-                                    <p className="px-2 py-1 text-[10px] font-bold uppercase text-slate-600">Show columns</p>
-                                    {table.getAllLeafColumns().filter(column => column.getCanHide()).map(column => <label key={column.id} className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"><input type="checkbox" checked={column.getIsVisible()} onChange={column.getToggleVisibilityHandler()} className="h-4 w-4 accent-primary-700" /><span>{String(column.columnDef.header)}</span></label>)}
+                                <button type="button" onClick={() => setIsColumnsMenuOpen(value => !value)} aria-expanded={isColumnsMenuOpen} aria-controls="bookings-table-view-menu" className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-primary-300 hover:bg-primary-50 sm:w-auto"><Columns3 size={15} /> Table view</button>
+                                {isColumnsMenuOpen && <div id="bookings-table-view-menu" className="absolute right-0 top-11 z-20 w-72 rounded-xl border border-slate-200 bg-white p-3 shadow-xl">
+                                    <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-1 pb-2">
+                                        <div><p className="text-[10px] font-bold uppercase text-slate-600">Customize table</p><p className="mt-0.5 text-[10px] text-slate-500">Actions stay visible for quick control.</p></div>
+                                        <span className="rounded-md bg-slate-100 px-1.5 py-1 text-[10px] font-bold text-slate-600">{table.getVisibleLeafColumns().length}/{table.getAllLeafColumns().length}</span>
+                                    </div>
+                                    <div className="flex gap-2 border-b border-slate-100 py-2">
+                                        <button type="button" onClick={() => setColumnVisibility({})} className="flex-1 rounded-md bg-primary-50 px-2 py-1.5 text-[10px] font-bold text-primary-800 hover:bg-primary-100">Show all</button>
+                                        <button type="button" onClick={() => setColumnVisibility(table.getAllLeafColumns().filter(column => column.getCanHide()).reduce<VisibilityState>((next, column) => ({ ...next, [column.id]: true }), {}))} className="flex-1 rounded-md bg-slate-100 px-2 py-1.5 text-[10px] font-bold text-slate-700 hover:bg-slate-200">Hide optional</button>
+                                    </div>
+                                    <div className="border-b border-slate-100 py-2">
+                                        <p className="px-1 pb-1 text-[10px] font-bold uppercase text-slate-500">Row density</p>
+                                        <div className="flex gap-2">
+                                            {(['comfortable', 'compact'] as const).map(density => <button key={density} type="button" onClick={() => setTableDensity(density)} aria-pressed={tableDensity === density} className={`flex-1 rounded-md px-2 py-1.5 text-[10px] font-bold capitalize ${tableDensity === density ? 'bg-primary-700 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}>{density}</button>)}
+                                        </div>
+                                    </div>
+                                    <div className="max-h-64 overflow-y-auto pt-1">
+                                        {table.getAllLeafColumns().map(column => <label key={column.id} className={`flex items-center gap-2 rounded-lg px-2 py-2 text-xs font-semibold ${column.getCanHide() ? 'cursor-pointer text-slate-700 hover:bg-slate-50' : 'cursor-not-allowed text-slate-400'}`}><input type="checkbox" checked={column.getIsVisible()} onChange={column.getToggleVisibilityHandler()} disabled={!column.getCanHide()} className="h-4 w-4 accent-primary-700 disabled:opacity-50" /><span className="min-w-0 flex-1 truncate">{String(column.columnDef.header)}</span>{!column.getCanHide() && <span className="text-[9px] font-bold uppercase">Fixed</span>}</label>)}
+                                    </div>
                                 </div>}
                             </div>
                         </div>
@@ -425,12 +464,12 @@ export const AdminDashboardPage: React.FC = () => {
                                     {table.getHeaderGroups().map(headerGroup => <tr key={headerGroup.id}>{headerGroup.headers.map(header => {
                                         const sorted = header.column.getIsSorted();
                                         const canSort = header.column.getCanSort();
-                                        return <th key={header.id} scope="col" className={`px-4 py-3 ${header.column.id === 'actions' ? 'text-right' : ''}`} aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : 'none'}><button type="button" onClick={canSort ? header.column.getToggleSortingHandler() : undefined} disabled={!canSort} className={`inline-flex items-center gap-1.5 text-left ${canSort ? 'cursor-pointer hover:text-slate-950' : 'cursor-default'}`}>{flexRender(header.column.columnDef.header, header.getContext())}{canSort && (sorted === 'asc' ? <ArrowUp size={13} /> : sorted === 'desc' ? <ArrowDown size={13} /> : <ArrowDownUp size={13} className="text-slate-400" />)}</button></th>;
+                                        return <th key={header.id} scope="col" className={`${tableDensity === 'compact' ? 'px-3 py-2' : 'px-4 py-3'} ${header.column.id === 'actions' ? 'text-right' : ''}`} aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : 'none'}><button type="button" onClick={canSort ? header.column.getToggleSortingHandler() : undefined} disabled={!canSort} className={`inline-flex items-center gap-1.5 text-left ${canSort ? 'cursor-pointer hover:text-slate-950' : 'cursor-default'}`}>{flexRender(header.column.columnDef.header, header.getContext())}{canSort && (sorted === 'asc' ? <ArrowUp size={13} /> : sorted === 'desc' ? <ArrowDown size={13} /> : <ArrowDownUp size={13} className="text-slate-400" />)}</button></th>;
                                     })}</tr>)}
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
                                     {table.getRowModel().rows.map(row => <tr key={row.id} className={`transition hover:bg-slate-50 ${row.original.status === 'pending' ? 'bg-amber-50/20' : ''}`}>
-                                        {row.getVisibleCells().map(cell => <td key={cell.id} className={`px-4 py-4 ${cell.column.id === 'actions' ? 'text-right' : ''}`}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>)}
+                                        {row.getVisibleCells().map(cell => <td key={cell.id} className={`${tableDensity === 'compact' ? 'px-3 py-2.5' : 'px-4 py-4'} ${cell.column.id === 'actions' ? 'text-right' : ''}`}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>)}
                                     </tr>)}
                                 </tbody>
                             </table>
