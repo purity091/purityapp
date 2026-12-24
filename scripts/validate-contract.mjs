@@ -26,7 +26,7 @@ const checks = [
     ['create_booking RPC is defined', read('supabase_api.sql').includes('create or replace function public.create_booking')],
     ['direct booking insert is revoked', read('supabase_api.sql').includes('revoke insert on public.bookings')],
     ['hard deletes are blocked in SQL', read('supabase_soft_delete.sql').includes('prevent_hard_delete') && read('supabase_soft_delete.sql').includes('revoke delete')],
-    ['booking archive RPC is used', read('supabase_soft_delete.sql').includes('soft_delete_booking') && read('src/context/BookingContext.tsx').includes("supabase.rpc('soft_delete_booking'")],
+    ['booking archive RPC is used', read('supabase_booking_archive.sql').includes('create or replace function public.archive_booking') && read('src/context/BookingContext.tsx').includes("supabase.rpc('archive_booking'") && read('src/context/BookingContext.tsx').includes("supabase.rpc('restore_booking'")],
     ['wishlist archive RPC is used', read('supabase_soft_delete.sql').includes('set_wishlist_item') && read('src/context/WishlistContext.tsx').includes("supabase.rpc('set_wishlist_item'")],
     ['frontend calls create_booking RPC', read('src/context/BookingContext.tsx').includes("supabase.rpc('create_booking'")],
     ['frontend has no direct booking insert', !read('src/context/BookingContext.tsx').includes("from('bookings').insert")],

@@ -15,7 +15,8 @@ const statusLabel = (status?: string | null) => status ? status.charAt(0).toUppe
 
 const actionMeta: Record<AdminAuditLog['action'], { label: string; className: string }> = {
     status_changed: { label: 'Status changed', className: 'bg-blue-50 text-blue-800 ring-blue-200' },
-    deleted: { label: 'Booking deleted', className: 'bg-red-50 text-red-800 ring-red-200' },
+    deleted: { label: 'Booking archived', className: 'bg-red-50 text-red-800 ring-red-200' },
+    restored: { label: 'Booking restored', className: 'bg-emerald-50 text-emerald-800 ring-emerald-200' },
 };
 
 export const AdminAuditLogPage: React.FC = () => {

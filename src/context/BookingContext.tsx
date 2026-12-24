@@ -38,6 +38,7 @@ export interface CustomerNotification {
 
 export interface AdminBookingFilters {
     status: BookingStatus | 'all';
+    scope: 'active' | 'archived';
     search: string;
     sortBy: AdminBookingSort;
     sortDirection: 'asc' | 'desc';
@@ -51,6 +52,7 @@ export interface BookingStats {
     confirmed: number;
     completed: number;
     cancelled: number;
+    archived: number;
 }
 
 export interface AdminAuditLog {
@@ -59,7 +61,7 @@ export interface AdminAuditLog {
     adminUserId?: string;
     customerName?: string;
     serviceName?: string;
-    action: 'status_changed' | 'deleted';
+    action: 'status_changed' | 'deleted' | 'restored';
     fromStatus?: BookingStatus | null;
     toStatus?: BookingStatus | null;
     createdAt: string;
@@ -83,7 +85,8 @@ interface BookingContextType {
     fetchAdminAuditLogs: () => Promise<{ data: AdminAuditLog[]; error?: string }>;
     addBooking: (booking: CreateBookingData, clientRequestId?: string) => Promise<{ synced: boolean; booking?: Booking; error?: string }>;
     updateBookingStatus: (id: string, status: BookingStatus) => Promise<{ success: boolean; error?: string }>;
-    deleteBooking: (id: string) => Promise<{ success: boolean; error?: string }>;
+    archiveBooking: (id: string) => Promise<{ success: boolean; error?: string }>;
+    restoreBooking: (id: string) => Promise<{ success: boolean; error?: string }>;
     getBookingById: (id: string) => Booking | undefined;
     markNotificationRead: (id: string) => Promise<void>;
     markAllNotificationsRead: () => Promise<void>;
@@ -135,7 +138,7 @@ interface AdminAuditLogDbRow {
     admin_user_id?: string | null;
     customer_name?: string | null;
     service_name?: string | null;
-    action: 'status_changed' | 'deleted';
+    action: 'status_changed' | 'deleted' | 'restored';
     from_status?: BookingStatus | null;
     to_status?: BookingStatus | null;
     created_at: string;
@@ -149,7 +152,7 @@ interface AdminPageCursor {
 const BookingContext = createContext<BookingContextType | undefined>(undefined);
 const ADMIN_PAGE_SIZE = 25;
 const BOOKING_SYNC_INTERVAL_MS = 10000;
-const EMPTY_ADMIN_STATS: BookingStats = { total: 0, pending: 0, confirmed: 0, completed: 0, cancelled: 0 };
+const EMPTY_ADMIN_STATS: BookingStats = { total: 0, pending: 0, confirmed: 0, completed: 0, cancelled: 0, archived: 0 };
 const ADMIN_BOOKING_SELECT = 'id, created_at, user_id, customer_name, phone_number, neighborhood, address, latitude, longitude, service_id, service_name, date, time, hours, number_of_workers, number_of_rooms, number_of_carpets, number_of_single_mattresses, number_of_large_mattresses, number_of_sofa_seats, number_of_curtains, include_chemicals, notes, total_price, status, deleted_at';
 
 const getBookingErrorMessage = (error: { code?: string; message?: string } | null | undefined) => {
@@ -224,7 +227,7 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const [loading, setLoading] = useState(false);
     const [notificationsLoading, setNotificationsLoading] = useState(false);
     const [adminPage, setAdminPageState] = useState(1);
-    const [adminFilters, setAdminFiltersState] = useState<AdminBookingFilters>({ status: 'pending', search: '', sortBy: 'created_at', sortDirection: 'desc' });
+    const [adminFilters, setAdminFiltersState] = useState<AdminBookingFilters>({ status: 'pending', scope: 'active', search: '', sortBy: 'created_at', sortDirection: 'desc' });
     const [adminTotal, setAdminTotal] = useState(0);
     const [adminStats, setAdminStats] = useState<BookingStats>(EMPTY_ADMIN_STATS);
     const [adminError, setAdminError] = useState<string | null>(null);
@@ -244,7 +247,7 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
             const next = { ...previous, ...filters };
             const changed = Object.keys(filters).some(key => previous[key as keyof AdminBookingFilters] !== next[key as keyof AdminBookingFilters]);
             if (!changed) return previous;
-            if (filters.status !== undefined || filters.search !== undefined || filters.sortBy !== undefined || filters.sortDirection !== undefined) {
+            if (filters.status !== undefined || filters.scope !== undefined || filters.search !== undefined || filters.sortBy !== undefined || filters.sortDirection !== undefined) {
                 adminPageCursorsRef.current = { 1: null };
                 setAdminPageState(1);
             }
@@ -321,6 +324,7 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         const shouldFetchStats = isAdmin && !adminStatsLoadedRef.current;
         try {
             const search = isAdmin ? adminFilters.search.trim().replace(/[,%()]/g, ' ').replace(/\s+/g, ' ') : '';
+            const showArchived = isAdmin && adminFilters.scope === 'archived';
             const needsFilteredCount = isAdmin && Boolean(search);
             // Stats already provide exact totals for the status tabs. Only count search
             // results (and the initial stats request) because exact counts scan the table.
@@ -331,12 +335,12 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
             let query = supabase
                 .from('bookings')
                 .select(ADMIN_BOOKING_SELECT, shouldCountRows ? { count: 'exact' } : {})
-                .is('deleted_at', null)
                 .order(adminFilters.sortBy, { ascending: sortAscending });
+            query = showArchived ? query.not('deleted_at', 'is', null) : query.is('deleted_at', null);
             if (adminFilters.sortBy === 'date') query = query.order('time', { ascending: sortAscending });
             query = query.order('id', { ascending: sortAscending });
             if (isAdmin) {
-                if (adminFilters.status !== 'all') query = query.eq('status', adminFilters.status);
+                if (!showArchived && adminFilters.status !== 'all') query = query.eq('status', adminFilters.status);
                 if (search) {
                     const clauses = [`customer_name.ilike.%${search}%`, `phone_number.ilike.%${search}%`];
                     if (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(search)) clauses.push(`id.eq.${search}`);
@@ -388,6 +392,7 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
                             confirmed: Number(statsRow.confirmed || 0),
                             completed: Number(statsRow.completed || 0),
                             cancelled: Number(statsRow.cancelled || 0),
+                            archived: Number(statsRow.archived || 0),
                         };
                         adminStatsRef.current = nextStats;
                         setAdminStats(nextStats);
@@ -399,6 +404,7 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
                             confirmed: mapped.filter(booking => booking.status === 'confirmed').length,
                             completed: mapped.filter(booking => booking.status === 'completed').length,
                             cancelled: mapped.filter(booking => booking.status === 'cancelled').length,
+                            archived: 0,
                         };
                         adminStatsRef.current = nextStats;
                         setAdminStats(nextStats);
@@ -408,9 +414,11 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
                 if (isAdmin) {
                     const total = needsFilteredCount
                         ? (count || 0)
-                        : adminFilters.status === 'all'
-                            ? adminStatsRef.current.total
-                            : adminStatsRef.current[adminFilters.status];
+                        : showArchived
+                            ? adminStatsRef.current.archived
+                            : adminFilters.status === 'all'
+                                ? adminStatsRef.current.total
+                                : adminStatsRef.current[adminFilters.status];
                     setAdminTotal(total);
                 } else {
                     setAdminTotal(mapped.length);
@@ -607,13 +615,13 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         return { success: true };
     };
 
-    const deleteBooking = async (id: string) => {
+    const archiveBooking = async (id: string) => {
         const currentBooking = bookings.find(booking => booking.id === id);
         if (!currentBooking) return { success: false, error: 'Booking was not found.' };
 
         if (isSupabaseConfigured() && user?.role === 'admin') {
             try {
-                const { data, error } = await supabase.rpc('soft_delete_booking', {
+                const { data, error } = await supabase.rpc('archive_booking', {
                     p_booking_id: id,
                 });
 
@@ -630,9 +638,39 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         setBookings(updated);
         if (user?.role === 'admin') {
             setAdminTotal(current => Math.max(0, current - 1));
-            setAdminStats(current => ({ ...current, total: Math.max(0, current.total - 1), [currentBooking.status]: Math.max(0, current[currentBooking.status] - 1) }));
+            setAdminStats(current => {
+                const next = { ...current, total: Math.max(0, current.total - 1), archived: current.archived + 1, [currentBooking.status]: Math.max(0, current[currentBooking.status] - 1) };
+                adminStatsRef.current = next;
+                return next;
+            });
         }
         return { success: true };
+    };
+
+    const restoreBooking = async (id: string) => {
+        const currentBooking = bookings.find(booking => booking.id === id);
+        if (!currentBooking) return { success: false, error: 'Booking was not found.' };
+
+        if (!isSupabaseConfigured() || user?.role !== 'admin') {
+            return { success: false, error: 'Admin access is required.' };
+        }
+
+        try {
+            const { data, error } = await supabase.rpc('restore_booking', { p_booking_id: id });
+            if (error || !data) throw new Error(error?.message || 'Could not restore this booking.');
+            setBookings(items => items.filter(booking => booking.id !== id));
+            setAdminTotal(current => Math.max(0, current - 1));
+            setAdminStats(current => {
+                const restoredStatus = data.status as BookingStatus;
+                const next = { ...current, archived: Math.max(0, current.archived - 1), total: current.total + 1, [restoredStatus]: current[restoredStatus] + 1 };
+                adminStatsRef.current = next;
+                return next;
+            });
+            return { success: true };
+        } catch (error) {
+            console.error('Error restoring booking:', error);
+            return { success: false, error: error instanceof Error ? error.message : 'Could not restore this booking.' };
+        }
     };
 
     const markNotificationRead = async (id: string) => {
@@ -667,7 +705,8 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         fetchAdminAuditLogs,
         addBooking,
         updateBookingStatus,
-        deleteBooking,
+        archiveBooking,
+        restoreBooking,
         getBookingById: (id: string) => bookings.find(booking => booking.id === id),
         markNotificationRead,
         markAllNotificationsRead,

@@ -13,6 +13,8 @@ import { Booking, BookingStatus } from '../types';
 import { Button } from '../components/ui/Button';
 import {
     AlertCircle,
+    Archive,
+    ArchiveRestore,
     ArrowDown,
     ArrowDownUp,
     ArrowUp,
@@ -35,7 +37,6 @@ import {
     RefreshCw,
     Search,
     Tag,
-    Trash2,
     UserRound,
     UsersRound,
     X,
@@ -96,7 +97,8 @@ export const AdminDashboardPage: React.FC = () => {
         bookings,
         loading,
         updateBookingStatus,
-        deleteBooking,
+        archiveBooking,
+        restoreBooking,
         adminPage,
         adminPageSize,
         adminTotal,
@@ -109,6 +111,7 @@ export const AdminDashboardPage: React.FC = () => {
     const { logout, user } = useAuth();
     const navigate = useNavigate();
     const [filterStatus, setFilterStatus] = useState<BookingStatus | 'all'>('pending');
+    const [bookingScope, setBookingScope] = useState<'active' | 'archived'>('active');
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedBookingId, setSelectedBookingId] = useState<string | null>(null);
     const [actionState, setActionState] = useState<{ id: string; status: BookingStatus } | null>(null);
@@ -119,9 +122,9 @@ export const AdminDashboardPage: React.FC = () => {
     const [isColumnsMenuOpen, setIsColumnsMenuOpen] = useState(false);
 
     useEffect(() => {
-        const timer = window.setTimeout(() => setAdminFilters({ status: filterStatus, search: searchTerm.trim().length >= 2 ? searchTerm.trim() : '' }), 350);
+        const timer = window.setTimeout(() => setAdminFilters({ scope: bookingScope, status: bookingScope === 'archived' ? 'all' : filterStatus, search: searchTerm.trim().length >= 2 ? searchTerm.trim() : '' }), 350);
         return () => window.clearTimeout(timer);
-    }, [filterStatus, searchTerm, setAdminFilters]);
+    }, [bookingScope, filterStatus, searchTerm, setAdminFilters]);
 
     const handleSortingChange = useCallback((updater: SortingState | ((current: SortingState) => SortingState)) => {
         const nextSorting = typeof updater === 'function' ? updater(sorting) : updater;
@@ -180,7 +183,7 @@ export const AdminDashboardPage: React.FC = () => {
         setFeedback(null);
         setDeletingBookingId(booking.id);
         try {
-            const result = await deleteBooking(booking.id);
+            const result = await archiveBooking(booking.id);
             if (!result.success) {
                 setFeedback({ type: 'error', message: result.error || 'Could not archive this booking.' });
                 return;
@@ -192,7 +195,26 @@ export const AdminDashboardPage: React.FC = () => {
         } finally {
             setDeletingBookingId(null);
         }
-    }, [deleteBooking, selectedBookingId]);
+    }, [archiveBooking, selectedBookingId]);
+
+    const handleRestore = useCallback(async (booking: Booking) => {
+        if (!window.confirm('Restore this booking to the active booking list?')) return;
+        setFeedback(null);
+        setDeletingBookingId(booking.id);
+        try {
+            const result = await restoreBooking(booking.id);
+            if (!result.success) {
+                setFeedback({ type: 'error', message: result.error || 'Could not restore this booking.' });
+                return;
+            }
+            if (selectedBookingId === booking.id) setSelectedBookingId(null);
+            setFeedback({ type: 'success', message: 'Booking restored successfully.' });
+        } catch {
+            setFeedback({ type: 'error', message: 'Could not restore this booking. Please try again.' });
+        } finally {
+            setDeletingBookingId(null);
+        }
+    }, [restoreBooking, selectedBookingId]);
 
     const generateWhatsAppLink = useCallback((booking: Booking) => {
         const messageLines = [
@@ -246,12 +268,14 @@ export const AdminDashboardPage: React.FC = () => {
                 {booking.status === 'confirmed' && <button type="button" disabled={isBusy} onClick={() => changeStatus(booking, 'completed')} className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-black text-white transition hover:bg-emerald-700 disabled:cursor-wait disabled:opacity-60" title="Mark booking as completed">
                     {isBusy ? <RefreshCw size={14} className="animate-spin" /> : <CheckCircle2 size={14} />} Complete
                 </button>}
-                <button type="button" disabled={deletingBookingId === booking.id} onClick={() => handleDelete(booking)} className="inline-flex items-center justify-center rounded-lg p-2 text-red-500 transition hover:bg-red-50 disabled:cursor-wait disabled:opacity-50" title="Archive booking" aria-label="Archive booking">
-                     {deletingBookingId === booking.id ? <RefreshCw size={15} className="animate-spin" /> : <Trash2 size={15} />}
-                </button>
+                {bookingScope === 'archived' ? <button type="button" disabled={deletingBookingId === booking.id} onClick={() => handleRestore(booking)} className="inline-flex items-center justify-center rounded-lg p-2 text-primary-700 transition hover:bg-primary-50 disabled:cursor-wait disabled:opacity-50" title="Restore booking" aria-label="Restore booking">
+                    {deletingBookingId === booking.id ? <RefreshCw size={15} className="animate-spin" /> : <ArchiveRestore size={15} />}
+                </button> : <button type="button" disabled={deletingBookingId === booking.id} onClick={() => handleDelete(booking)} className="inline-flex items-center justify-center rounded-lg p-2 text-red-500 transition hover:bg-red-50 disabled:cursor-wait disabled:opacity-50" title="Archive booking" aria-label="Archive booking">
+                    {deletingBookingId === booking.id ? <RefreshCw size={15} className="animate-spin" /> : <Archive size={15} />}
+                </button>}
             </div>
         );
-    }, [actionState, deletingBookingId, changeStatus, generateMapLink, generateWhatsAppLink, handleDelete]);
+    }, [actionState, bookingScope, deletingBookingId, changeStatus, generateMapLink, generateWhatsAppLink, handleDelete, handleRestore]);
 
     const columns = useMemo<ColumnDef<Booking>[]>(() => [
         {
@@ -336,8 +360,8 @@ export const AdminDashboardPage: React.FC = () => {
                 <section className="mb-4 rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-sm md:px-5">
                     <div className="flex items-center justify-between gap-4">
                         <div>
-                            <h1 className="text-xl font-bold text-slate-950 md:text-2xl">Booking approvals</h1>
-                            <p className="mt-1 text-xs font-medium text-slate-600">Review and manage customer bookings.</p>
+                            <h1 className="text-xl font-bold text-slate-950 md:text-2xl">{bookingScope === 'archived' ? 'Archived bookings' : 'Booking approvals'}</h1>
+                            <p className="mt-1 text-xs font-medium text-slate-600">Review, archive and restore customer bookings.</p>
                         </div>
                         <div className="shrink-0 text-right">
                             <p className="text-[10px] font-bold uppercase text-amber-700">Pending</p>
@@ -346,26 +370,32 @@ export const AdminDashboardPage: React.FC = () => {
                     </div>
                 </section>
 
-                <section className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-5 md:gap-4">
+                <section className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-6 md:gap-4">
                     <StatCard label="Total" value={adminStats.total} tone="slate" icon={<CalendarDays size={17} />} />
                     <StatCard label="Pending" value={adminStats.pending} tone="amber" icon={<Clock3 size={17} />} />
                     <StatCard label="Confirmed" value={adminStats.confirmed} tone="blue" icon={<Check size={17} />} />
                     <StatCard label="Completed" value={adminStats.completed} tone="emerald" icon={<CheckCircle2 size={17} />} />
                     <StatCard label="Cancelled" value={adminStats.cancelled} tone="red" icon={<X size={17} />} />
+                    <StatCard label="Archived" value={adminStats.archived} tone="slate" icon={<Archive size={17} />} />
                 </section>
 
                 <section className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm md:p-5">
-                    <div className="mb-5 flex gap-1 overflow-x-auto rounded-xl bg-slate-100/80 p-1">
+                    <div className="mb-5 flex flex-wrap gap-2">
+                        <button type="button" onClick={() => { setBookingScope('active'); setFilterStatus('pending'); }} className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold transition ${bookingScope === 'active' ? 'bg-primary-700 text-white shadow-sm' : 'border border-slate-200 bg-white text-slate-700 hover:border-primary-300 hover:bg-primary-50'}`}><CalendarDays size={14} /> Active bookings <span className="rounded-md bg-white/20 px-1.5 py-0.5 text-[10px]">{adminStats.total}</span></button>
+                        <button type="button" onClick={() => setBookingScope('archived')} className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold transition ${bookingScope === 'archived' ? 'bg-slate-800 text-white shadow-sm' : 'border border-slate-200 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50'}`}><Archive size={14} /> Archived <span className="rounded-md bg-white/20 px-1.5 py-0.5 text-[10px]">{adminStats.archived}</span></button>
+                    </div>
+                    {bookingScope === 'active' && <div className="mb-5 flex gap-1 overflow-x-auto rounded-xl bg-slate-100/80 p-1">
                         {statusTabs.map(tab => {
                             const count = tab.value === 'all' ? adminStats.total : adminStats[tab.value];
                             const active = filterStatus === tab.value;
                             return <button key={tab.value} type="button" onClick={() => setFilterStatus(tab.value)} className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition ${active ? 'bg-white text-slate-950 shadow-sm ring-1 ring-slate-200' : 'text-slate-600 hover:bg-white/70 hover:text-slate-950'}`}><span>{tab.label}</span><span className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${active ? 'bg-primary-50 text-primary-800' : 'bg-slate-200/70 text-slate-600'}`}>{count}</span></button>;
                         })}
                     </div>
+                    }
 
                     <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                         <div>
-                            <h2 className="text-lg font-bold text-slate-950">{filterStatus === 'pending' ? 'Pending approvals' : 'Booking list'}</h2>
+                            <h2 className="text-lg font-bold text-slate-950">{bookingScope === 'archived' ? 'Archived booking list' : filterStatus === 'pending' ? 'Pending approvals' : 'Booking list'}</h2>
                             <p className="mt-1 text-xs font-medium text-slate-600">Select a booking to inspect all details before changing its status.</p>
                         </div>
                         <div className="flex w-full flex-col gap-2 sm:flex-row md:w-auto">
@@ -411,7 +441,7 @@ export const AdminDashboardPage: React.FC = () => {
                 </main>
             </div>
 
-            {selectedBooking && <div className="fixed inset-0 z-[70] flex items-end justify-center bg-gray-950/40 p-0 backdrop-blur-[2px] md:items-center md:p-6" onMouseDown={event => { if (event.target === event.currentTarget) setSelectedBookingId(null); }}><aside role="dialog" aria-modal="true" aria-labelledby="booking-details-title" className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-white shadow-2xl md:rounded-3xl"><div className="sticky top-0 flex items-start justify-between border-b border-gray-100 bg-white/95 px-5 py-4 backdrop-blur md:px-7"><div><p className="text-[10px] font-black uppercase text-primary-600">Booking details</p><h2 id="booking-details-title" className="mt-1 text-xl font-black text-teal-950">{selectedBooking.serviceName}</h2><p className="mt-1 font-mono text-[10px] font-bold text-gray-400">#{selectedBooking.id}</p></div><button type="button" onClick={() => setSelectedBookingId(null)} className="rounded-xl p-2 text-gray-500 transition hover:bg-gray-100 hover:text-gray-900" aria-label="Close details"><X size={19} /></button></div><div className="space-y-5 p-5 md:p-7"><div className="flex items-center justify-between gap-3"><StatusBadge status={selectedBooking.status} /><span className="text-lg font-black text-primary-700">{selectedBooking.totalPrice} AED</span></div><div className="grid gap-3 sm:grid-cols-2"><Detail label="Customer" value={selectedBooking.customerName} icon={<UserRound size={15} />} /><Detail label="Phone" value={selectedBooking.phoneNumber} icon={<Phone size={15} />} dir="ltr" /><Detail label="Date" value={selectedBooking.date} icon={<CalendarDays size={15} />} /><Detail label="Time" value={selectedBooking.time} icon={<Clock3 size={15} />} /><Detail label="Neighborhood" value={selectedBooking.neighborhood} icon={<MapPin size={15} />} /><Detail label="Submitted" value={formatDateTime(selectedBooking.createdAt)} icon={<Clock3 size={15} />} /></div><div className="rounded-2xl border border-gray-100 bg-gray-50 p-4"><h3 className="text-xs font-black uppercase text-gray-500">Service requirements</h3><div className="mt-3 grid grid-cols-2 gap-3 text-sm text-gray-700"><Info label="Hours" value={selectedBooking.hours} /><Info label="Workers" value={selectedBooking.numberOfWorkers || 1} /><Info label="Rooms" value={selectedBooking.numberOfRooms} /><Info label="Carpets" value={selectedBooking.numberOfCarpets} /><Info label="Sofa seats" value={selectedBooking.numberOfSofaSeats} /><Info label="Curtains" value={selectedBooking.numberOfCurtains} /><Info label="Materials" value={selectedBooking.includeChemicals ? 'Included' : 'Not included'} /></div></div>{selectedBooking.notes && <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4"><h3 className="text-xs font-black uppercase text-amber-800">Customer notes</h3><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-amber-950">{selectedBooking.notes}</p></div>}<div className="flex flex-wrap gap-2 border-t border-gray-100 pt-5"><a href={generateWhatsAppLink(selectedBooking)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-black text-emerald-700 hover:bg-emerald-100"><MessageCircle size={16} /> Contact customer</a>{selectedBooking.status === 'pending' && <><button type="button" disabled={Boolean(actionState)} onClick={() => changeStatus(selectedBooking, 'confirmed')} className="inline-flex items-center gap-2 rounded-xl bg-primary-700 px-4 py-3 text-xs font-black text-white hover:bg-primary-800 disabled:opacity-60"><Check size={16} /> Approve booking</button><button type="button" disabled={Boolean(actionState)} onClick={() => changeStatus(selectedBooking, 'cancelled')} className="inline-flex items-center gap-2 rounded-xl border border-red-200 px-4 py-3 text-xs font-black text-red-700 hover:bg-red-50 disabled:opacity-60"><X size={16} /> Decline</button></>}{selectedBooking.status === 'confirmed' && <button type="button" disabled={Boolean(actionState)} onClick={() => changeStatus(selectedBooking, 'completed')} className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-xs font-black text-white hover:bg-emerald-700 disabled:opacity-60"><CheckCircle2 size={16} /> Mark completed</button>}</div></div></aside></div>}
+            {selectedBooking && <div className="fixed inset-0 z-[70] flex items-end justify-center bg-gray-950/40 p-0 backdrop-blur-[2px] md:items-center md:p-6" onMouseDown={event => { if (event.target === event.currentTarget) setSelectedBookingId(null); }}><aside role="dialog" aria-modal="true" aria-labelledby="booking-details-title" className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-white shadow-2xl md:rounded-3xl"><div className="sticky top-0 flex items-start justify-between border-b border-gray-100 bg-white/95 px-5 py-4 backdrop-blur md:px-7"><div><p className="text-[10px] font-black uppercase text-primary-600">Booking details</p><h2 id="booking-details-title" className="mt-1 text-xl font-black text-teal-950">{selectedBooking.serviceName}</h2><p className="mt-1 font-mono text-[10px] font-bold text-gray-400">#{selectedBooking.id}</p></div><button type="button" onClick={() => setSelectedBookingId(null)} className="rounded-xl p-2 text-gray-500 transition hover:bg-gray-100 hover:text-gray-900" aria-label="Close details"><X size={19} /></button></div><div className="space-y-5 p-5 md:p-7"><div className="flex items-center justify-between gap-3"><StatusBadge status={selectedBooking.status} /><span className="text-lg font-black text-primary-700">{selectedBooking.totalPrice} AED</span></div><div className="grid gap-3 sm:grid-cols-2"><Detail label="Customer" value={selectedBooking.customerName} icon={<UserRound size={15} />} /><Detail label="Phone" value={selectedBooking.phoneNumber} icon={<Phone size={15} />} dir="ltr" /><Detail label="Date" value={selectedBooking.date} icon={<CalendarDays size={15} />} /><Detail label="Time" value={selectedBooking.time} icon={<Clock3 size={15} />} /><Detail label="Neighborhood" value={selectedBooking.neighborhood} icon={<MapPin size={15} />} /><Detail label="Submitted" value={formatDateTime(selectedBooking.createdAt)} icon={<Clock3 size={15} />} /></div><div className="rounded-2xl border border-gray-100 bg-gray-50 p-4"><h3 className="text-xs font-black uppercase text-gray-500">Service requirements</h3><div className="mt-3 grid grid-cols-2 gap-3 text-sm text-gray-700"><Info label="Hours" value={selectedBooking.hours} /><Info label="Workers" value={selectedBooking.numberOfWorkers || 1} /><Info label="Rooms" value={selectedBooking.numberOfRooms} /><Info label="Carpets" value={selectedBooking.numberOfCarpets} /><Info label="Sofa seats" value={selectedBooking.numberOfSofaSeats} /><Info label="Curtains" value={selectedBooking.numberOfCurtains} /><Info label="Materials" value={selectedBooking.includeChemicals ? 'Included' : 'Not included'} /></div></div>{selectedBooking.notes && <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4"><h3 className="text-xs font-black uppercase text-amber-800">Customer notes</h3><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-amber-950">{selectedBooking.notes}</p></div>}<div className="flex flex-wrap gap-2 border-t border-gray-100 pt-5"><a href={generateWhatsAppLink(selectedBooking)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-black text-emerald-700 hover:bg-emerald-100"><MessageCircle size={16} /> Contact customer</a>{selectedBooking.status === 'pending' && <><button type="button" disabled={Boolean(actionState)} onClick={() => changeStatus(selectedBooking, 'confirmed')} className="inline-flex items-center gap-2 rounded-xl bg-primary-700 px-4 py-3 text-xs font-black text-white hover:bg-primary-800 disabled:opacity-60"><Check size={16} /> Approve booking</button><button type="button" disabled={Boolean(actionState)} onClick={() => changeStatus(selectedBooking, 'cancelled')} className="inline-flex items-center gap-2 rounded-xl border border-red-200 px-4 py-3 text-xs font-black text-red-700 hover:bg-red-50 disabled:opacity-60"><X size={16} /> Decline</button></>}{selectedBooking.status === 'confirmed' && <button type="button" disabled={Boolean(actionState)} onClick={() => changeStatus(selectedBooking, 'completed')} className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-xs font-black text-white hover:bg-emerald-700 disabled:opacity-60"><CheckCircle2 size={16} /> Mark completed</button>}{bookingScope === 'archived' ? <button type="button" disabled={Boolean(deletingBookingId)} onClick={() => void handleRestore(selectedBooking)} className="inline-flex items-center gap-2 rounded-xl border border-primary-200 px-4 py-3 text-xs font-black text-primary-700 hover:bg-primary-50 disabled:opacity-60"><ArchiveRestore size={16} /> Restore booking</button> : <button type="button" disabled={Boolean(deletingBookingId)} onClick={() => void handleDelete(selectedBooking)} className="inline-flex items-center gap-2 rounded-xl border border-red-200 px-4 py-3 text-xs font-black text-red-700 hover:bg-red-50 disabled:opacity-60"><Archive size={16} /> Archive booking</button>}</div></div></aside></div>}
         </div>
     );
 };

@@ -6,8 +6,19 @@
   <meta name="description" content="Purity API documentation for mobile application developers">
   <title>Purity API Documentation</title>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
     :root{--bg:#f6f8fb;--panel:#fff;--ink:#172033;--muted:#637083;--line:#dfe5ee;--brand:#0f766e;--brand-2:#115e59;--blue:#2563eb;--green:#15803d;--amber:#a16207;--red:#b91c1c;--code:#111827;--code-ink:#e5e7eb;--shadow:0 8px 28px rgba(15,23,42,.07)}
     *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,"Segoe UI",Arial,sans-serif;line-height:1.75}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}.wrap{max-width:1280px;margin:auto;padding:0 22px}.hero{background:linear-gradient(135deg,#0f766e,#164e63);color:#fff;padding:42px 0 34px}.hero h1{margin:0 0 8px;font-size:clamp(28px,4vw,46px);letter-spacing:-.5px}.hero p{margin:0;max-width:900px;color:#d9fffa}.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.badge{display:inline-flex;align-items:center;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:3px 11px;font-size:13px;background:rgba(255,255,255,.1)}.layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;align-items:start}.toc{position:sticky;top:16px;margin-top:24px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow)}.toc strong{display:block;margin-bottom:8px}.toc a{display:block;padding:5px 7px;border-radius:7px;color:#334155;font-size:13px}.toc a:hover{background:#ecfdf5;color:var(--brand-2);text-decoration:none}.content{min-width:0;padding:24px 0 70px}.section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:20px;box-shadow:var(--shadow)}h2{font-size:25px;margin:0 0 12px;color:#0f4c5c;border-bottom:1px solid var(--line);padding-bottom:8px}h3{font-size:19px;margin:24px 0 8px;color:#164e63}h4{font-size:16px;margin:18px 0 6px}p{margin:8px 0}ul,ol{margin:8px 0 14px;padding-right:24px}.note,.success,.warning,.danger{border-right:4px solid;padding:12px 15px;margin:14px 0;border-radius:8px}.note{background:#eff6ff;border-color:#3b82f6}.success{background:#f0fdf4;border-color:var(--green)}.warning{background:#fffbeb;border-color:#d97706}.danger{background:#fef2f2;border-color:var(--red)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.card{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fbfdff}.card h4{margin:0 0 4px}.method{display:inline-block;border-radius:5px;padding:1px 8px;font:bold 12px Consolas,monospace;color:#fff;direction:ltr}.get{background:#15803d}.post{background:#2563eb}.patch{background:#b45309}.delete{background:#b91c1c}.rpc{background:#7c3aed}.endpoint{font-family:Consolas,monospace;direction:ltr;unicode-bidi:embed;color:#111827;font-size:14px}.ltr{direction:ltr;text-align:left;unicode-bidi:embed}.code-wrap{position:relative;margin:10px 0 16px}.copy{position:absolute;top:7px;left:7px;border:1px solid #4b5563;background:#374151;color:#fff;border-radius:5px;padding:3px 8px;font-size:11px;cursor:pointer}.copy:hover{background:#4b5563}pre{direction:ltr;text-align:left;overflow:auto;background:var(--code);color:var(--code-ink);padding:16px;border-radius:9px;margin:0;font:13px/1.65 Consolas,"Courier New",monospace;white-space:pre}.inline{direction:ltr;unicode-bidi:embed;background:#eef2f7;border:1px solid #dbe2ea;border-radius:4px;padding:1px 5px;font:12px Consolas,monospace;color:#1e293b}table{width:100%;border-collapse:collapse;margin:10px 0 18px;font-size:13px;background:#fff}th,td{border:1px solid var(--line);padding:8px 10px;vertical-align:top;text-align:right}th{background:#f1f5f9;color:#334155;white-space:nowrap}td code{direction:ltr;unicode-bidi:embed;font:12px Consolas,monospace}.scroll{overflow-x:auto}.small{font-size:13px;color:var(--muted)}.status{font-weight:bold;color:var(--green)}.status.warn{color:var(--amber)}.status.bad{color:var(--red)}details{border:1px solid var(--line);border-radius:9px;margin:10px 0;background:#fff}summary{cursor:pointer;padding:10px 13px;font-weight:bold;color:#164e63}details>div{padding:0 13px 12px}.search{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin-bottom:10px;font:inherit}.footer{color:var(--muted);font-size:12px;text-align:center;padding:16px 0 30px}.source{font-size:12px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px;margin-top:14px}@media(max-width:900px){.layout{display:block}.toc{position:static}.toc nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}.section{padding:18px}.wrap{padding:0 12px}table{min-width:680px}}
+    :root{--bg:#fafafa;--panel:#fff;--ink:#09090b;--muted:#71717a;--line:#e4e4e7;--brand:#18181b;--brand-2:#09090b;--blue:#18181b;--green:#18181b;--amber:#52525b;--red:#18181b;--code:#18181b;--code-ink:#fafafa;--shadow:0 1px 2px rgba(0,0,0,.05)}
+    body{font-family:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",Arial,sans-serif;line-height:1.7;background:var(--bg);color:var(--ink)}
+    a{color:#18181b;text-decoration:none}a:hover{text-decoration:underline}
+    .hero{background:#fff;color:#09090b;border-bottom:1px solid #d4d4d8;padding:38px 0 30px}.hero p{color:#52525b}.badge{border-color:#d4d4d8;background:#f4f4f5;color:#18181b}
+    .toc,.section{border-color:#e4e4e7;box-shadow:var(--shadow)}.toc a{color:#52525b}.toc a:hover{background:#f4f4f5;color:#09090b}
+    h2,h3,h4{color:#09090b}h2{border-color:#e4e4e7}
+    .note,.success,.warning,.danger{background:#fff;border-right-color:#18181b}.card{background:#fff;border-color:#e4e4e7}
+    .method,.get,.post,.put,.patch,.delete,.rpc{background:#18181b;color:#fff}.endpoint{color:#18181b}.copy{border-color:#3f3f46;background:#18181b}.copy:hover{background:#27272a}
+    pre{background:#18181b;color:#fafafa}.inline{background:#f4f4f5;border-color:#d4d4d8;color:#18181b}table{background:#fff}th{background:#f4f4f5;color:#18181b}.status,.status.warn,.status.bad{color:#18181b}
+    details{border-color:#e4e4e7}summary{color:#18181b}.search{border-color:#d4d4d8}.search:focus{outline:2px solid #18181b;outline-offset:1px}.footer,.small,.source{color:#71717a}
   </style>
 </head>
 <body>
@@ -16,8 +27,8 @@
       <h1>Purity API Documentation</h1>
       <p>التوثيق المرجعي لمطور تطبيقات iOS وAndroid. هذا الملف يصف العقد الفعلي الموجود في المشروع، وليس API افتراضية غير مطبقة.</p>
       <div class="meta">
-        <span class="badge">الإصدار: 1.0</span>
-        <span class="badge">تاريخ المراجعة: 2026-11-03</span>
+        <span class="badge">الإصدار: 1.1</span>
+        <span class="badge">تاريخ المراجعة: 2026-12-11</span>
         <span class="badge">Backend: Supabase</span>
         <span class="badge">اللغة: Arabic UI / English API identifiers</span>
       </div>
@@ -43,6 +54,7 @@
         <a href="#mobile">12. تطبيق الجوال</a>
         <a href="#limitations">13. القيود الحالية</a>
         <a href="#checklist">14. Checklist</a>
+        <a href="#soft-delete">15. الحذف المنطقي</a>
       </nav>
     </aside>
 
@@ -70,13 +82,19 @@
 
       <section id="setup" class="section searchable">
         <h2>2. إعداد الاتصال</h2>
-        <p>يحتاج المطور إلى قيمتين فقط داخل تطبيق الجوال. لا تضع service role key داخل تطبيق iOS أو Android. يجب تطبيق ملفات SQL بهذا الترتيب: bookings ثم wishlist ثم catalog ثم api.</p>
+        <p>يحتاج تطبيق الجوال إلى URL المفتوح والمفتاح العام فقط. لا تضع أي مفتاح سري داخل تطبيق iOS أو Android. يجب تطبيق migrations في مشروع Supabase نفسه وبالترتيب الموثق أدناه؛ وجود الملفات محليًا لا يعني أنها مطبقة على قاعدة البيانات.</p>
         <table><thead><tr><th>المتغير</th><th>القيمة</th><th>هل يذهب للجوال؟</th></tr></thead><tbody>
-          <tr><td><code>SUPABASE_URL</code></td><td><code>https://&lt;project-ref&gt;.supabase.co</code></td><td>نعم، يمكن تضمينه.</td></tr>
-          <tr><td><code>SUPABASE_ANON_KEY</code> أو Publishable Key</td><td>المفتاح العام من Supabase Dashboard</td><td>نعم، مع RLS.</td></tr>
+          <tr><td><code>VITE_SUPABASE_URL</code></td><td><code>https://&lt;project-ref&gt;.supabase.co</code></td><td>نعم، يمكن تضمينه.</td></tr>
+          <tr><td><code>VITE_SUPABASE_PUBLISHABLE_KEY</code> أو الاسم القديم <code>VITE_SUPABASE_ANON_KEY</code></td><td>المفتاح العام من Supabase Dashboard</td><td>نعم، مع RLS.</td></tr>
+          <tr><td><code>VITE_USE_SUPABASE</code></td><td><code>true</code> في بيئة التطبيق المتصلة بقاعدة البيانات.</td><td>نعم، يحدد مصدر بيانات الواجهة.</td></tr>
+          <tr><td><code>VITE_AUTH_REDIRECT_URL</code></td><td>رابط العودة بعد استرجاع كلمة المرور.</td><td>نعم، بعد تسجيله في Supabase Auth.</td></tr>
+          <tr><td><code>VITE_ENABLE_REALTIME</code></td><td><code>true</code> فقط إذا كان Realtime مفعّلًا ومطلوبًا.</td><td>نعم، اختياري.</td></tr>
           <tr><td><code>SUPABASE_SERVICE_ROLE_KEY</code></td><td>مفتاح إداري عالي الصلاحية</td><td><strong>ممنوع</strong> داخل الجوال.</td></tr>
+          <tr><td><code>SUPABASE_SECRET_KEY</code></td><td>مفتاح server-only بديل/حديث لـ service role.</td><td><strong>ممنوع</strong> داخل الجوال.</td></tr>
           <tr><td><code>CRON_SECRET</code></td><td>سر endpoint keepalive</td><td><strong>ممنوع</strong> داخل الجوال.</td></tr>
         </tbody></table>
+        <div class="warning"><strong>ترتيب migrations الإلزامي:</strong> <code class="inline">supabase_bookings.sql</code> ثم <code class="inline">supabase_wishlist.sql</code> ثم <code class="inline">supabase_catalog.sql</code> ثم <code class="inline">supabase_api.sql</code> ثم <code class="inline">supabase_soft_delete.sql</code>. بعد ذلك شغّل <code class="inline">supabase_catalog_seed.sql</code>، ثم <code class="inline">supabase_multilingual_catalog.sql</code>، ثم seeds اللغات المطلوبة، ثم <code class="inline">supabase_reviews.sql</code>. وللرد العربي الموحد شغّل أخيرًا <code class="inline">supabase_localized_catalog_api.sql</code>.</div>
+        <div class="danger"><strong>لا تستخدم المفتاح النصي التجريبي:</strong> استبدل <code class="inline">YOUR_PUBLISHABLE_KEY</code> أو <code class="inline">your-publishable-key</code> بالمفتاح الحقيقي. لا تستخدم <code class="inline">SUPABASE_SECRET_KEY</code> أو <code class="inline">SUPABASE_SERVICE_ROLE_KEY</code> في الجوال أو الواجهة.</div>
         <h3>Base URLs</h3>
         <table><thead><tr><th>الخدمة</th><th>Base URL</th></tr></thead><tbody>
           <tr><td>REST / PostgREST</td><td><code class="endpoint">https://&lt;project-ref&gt;.supabase.co/rest/v1</code></td></tr>
@@ -85,11 +103,11 @@
           <tr><td>Edge Functions مستقبلًا</td><td><code class="endpoint">https://&lt;project-ref&gt;.supabase.co/functions/v1/&lt;function-name&gt;</code></td></tr>
         </tbody></table>
         <h3>Headers</h3>
-        <div class="code-wrap"><button class="copy" data-copy="headers">نسخ</button><pre id="headers">apikey: &lt;SUPABASE_ANON_KEY&gt;
-Authorization: Bearer &lt;ACCESS_TOKEN&gt;
+        <div class="code-wrap"><button class="copy" data-copy="headers">نسخ</button><pre id="headers">apikey: &lt;PUBLISHABLE_KEY&gt;
+Authorization: Bearer &lt;ACCESS_TOKEN_OR_PUBLISHABLE_KEY&gt;
 Content-Type: application/json
 Accept: application/json</pre></div>
-        <p class="small">في الطلبات العامة يمكن أن يكون Authorization هو anon key. في طلبات المستخدم المسجل يجب أن يكون Access Token الذي يعيده Auth، لأن RLS يعتمد على <code class="inline">auth.uid()</code>.</p>
+        <p class="small">في القراءة العامة يمكن أن يكون <code class="inline">Authorization</code> هو المفتاح العام. بعد تسجيل الدخول يجب أن يكون <code class="inline">Authorization: Bearer &lt;ACCESS_TOKEN&gt;</code> الذي يعيده Auth، لأن RLS يعتمد على <code class="inline">auth.uid()</code>. لا ترسل المفتاح السري أبدًا إلى العميل.</p>
       </section>
 
       <section id="security" class="section searchable">
@@ -153,7 +171,7 @@ where email = 'admin@example.com';</pre></div>
 
       <section id="bookings" class="section searchable">
         <h2>5. الحجوزات Bookings</h2>
-        <p>جدول قاعدة البيانات: <code class="inline">public.bookings</code>. العميل يقرأ حجوزاته فقط، والمدير يقرأ ويعدّل ويحذف كل الحجوزات.</p>
+        <p>جدول قاعدة البيانات: <code class="inline">public.bookings</code>. العميل يقرأ حجوزاته غير المؤرشفة فقط، والمدير يقرأ ويعدّل ويؤرشف الحجوزات عبر RPC.</p>
         <h3>5.1 نموذج الحجز</h3>
         <div class="scroll"><table><thead><tr><th>الحقل</th><th>النوع</th><th>مطلوب</th><th>الوصف</th></tr></thead><tbody>
           <tr><td><code>id</code></td><td>uuid</td><td>يُنشأ تلقائيًا</td><td>معرف الحجز.</td></tr>
@@ -164,7 +182,7 @@ where email = 'admin@example.com';</pre></div>
           <tr><td><code>neighborhood</code></td><td>text</td><td>نعم</td><td>المنطقة.</td></tr>
           <tr><td><code>address</code></td><td>text</td><td>لا</td><td>العنوان التفصيلي.</td></tr>
           <tr><td><code>latitude</code>, <code>longitude</code></td><td>double precision</td><td>لا</td><td>إحداثيات الموقع.</td></tr>
-          <tr><td><code>service_id</code></td><td>text</td><td>نعم</td><td>معرف الخدمة القادم من الكتالوج المحلي أو DB.</td></tr>
+          <tr><td><code>service_id</code></td><td>text</td><td>نعم</td><td>معرف الخدمة أو العرض؛ تقبل RPC قيمة UUID أو slug أو <code>metadata.legacy_id</code>.</td></tr>
           <tr><td><code>service_name</code></td><td>text</td><td>نعم</td><td>Snapshot لاسم الخدمة.</td></tr>
           <tr><td><code>date</code>, <code>time</code></td><td>text</td><td>نعم</td><td>وقت الموعد؛ التطبيق الحالي يرسل نصًا.</td></tr>
           <tr><td><code>hours</code></td><td>integer</td><td>نعم</td><td>عدد الساعات.</td></tr>
@@ -177,12 +195,12 @@ where email = 'admin@example.com';</pre></div>
           <tr><td><code>number_of_curtains</code></td><td>integer</td><td>لا</td><td>عدد الستائر.</td></tr>
           <tr><td><code>include_chemicals</code></td><td>boolean</td><td>لا</td><td>هل تشمل المواد الكيميائية، default = false.</td></tr>
           <tr><td><code>notes</code></td><td>text</td><td>لا</td><td>ملاحظات العميل.</td></tr>
-          <tr><td><code>total_price</code></td><td>numeric</td><td>نعم</td><td>السعر الحالي المرسل من العميل؛ لا يُوثق به إنتاجيًا قبل إصلاح RPC.</td></tr>
+          <tr><td><code>total_price</code></td><td>numeric</td><td>تلقائي</td><td>يحسبه الخادم من <code>booking_pricing_rules</code>؛ لا يرسله العميل عند استخدام RPC.</td></tr>
           <tr><td><code>status</code></td><td>text</td><td>تلقائي</td><td><code>pending</code> أو <code>confirmed</code> أو <code>completed</code> أو <code>cancelled</code>.</td></tr>
         </tbody></table></div>
 
         <h3>5.2 قراءة حجوزات العميل</h3>
-        <p><span class="method get">GET</span> <code class="endpoint">/rest/v1/bookings?select=*&amp;order=created_at.desc</code></p>
+        <p><span class="method get">GET</span> <code class="endpoint">/rest/v1/bookings?select=*&amp;deleted_at=is.null&amp;order=created_at.desc</code></p>
         <div class="code-wrap"><button class="copy" data-copy="get-bookings">نسخ</button><pre id="get-bookings">curl "https://&lt;project-ref&gt;.supabase.co/rest/v1/bookings?select=*&amp;order=created_at.desc" \
   -H "apikey: &lt;ANON_KEY&gt;" \
   -H "Authorization: Bearer &lt;ACCESS_TOKEN&gt;"</pre></div>
@@ -262,9 +280,12 @@ where email = 'admin@example.com';</pre></div>
 }</pre></div>
         <p>القيم المسموحة: <code class="inline">pending</code>، <code class="inline">confirmed</code>، <code class="inline">completed</code>، <code class="inline">cancelled</code>. يطلق التغيير إشعارًا للعميل وسجل تدقيق للمدير.</p>
 
-        <h3>5.5 حذف حجز - مدير فقط</h3>
-        <p><span class="method delete">DELETE</span> <code class="endpoint">/rest/v1/bookings?id=eq.&lt;BOOKING_ID&gt;</code></p>
-        <p>يحفظ trigger سجل حذف في <code class="inline">admin_booking_audit_log</code> إذا كان JWT للمنفذ يحمل دور admin.</p>
+        <h3>5.5 أرشفة حجز - مدير فقط</h3>
+        <p><span class="method rpc">RPC</span> <code class="endpoint">POST /rest/v1/rpc/soft_delete_booking</code></p>
+        <div class="code-wrap"><button class="copy" data-copy="archive-booking">نسخ</button><pre id="archive-booking">{
+  "p_booking_id": "&lt;BOOKING_UUID&gt;"
+}</pre></div>
+        <p>تغيّر العملية <code class="inline">deleted_at</code> وتحوّل الحالة إلى <code class="inline">cancelled</code> وتحفظ سجلًا في <code class="inline">admin_booking_audit_log</code>. لا تستخدم <code class="inline">DELETE /rest/v1/bookings</code>؛ الحذف الفعلي محظور.</p>
 
         <h3>5.6 قواعد الحالة في واجهة التطبيق</h3>
         <table><thead><tr><th>الحالة</th><th>المعنى</th><th>من يغيرها</th></tr></thead><tbody>
@@ -290,7 +311,7 @@ where email = 'admin@example.com';</pre></div>
           <tr><td><code>read_at</code></td><td>timestamptz nullable</td><td>null يعني غير مقروء.</td></tr>
         </tbody></table>
         <h3>6.2 القراءة والتعليم كمقروء</h3>
-        <p><span class="method get">GET</span> <code class="endpoint">/rest/v1/notifications?select=*&amp;order=created_at.desc&amp;limit=30</code></p>
+        <p><span class="method get">GET</span> <code class="endpoint">/rest/v1/notifications?select=*&amp;deleted_at=is.null&amp;order=created_at.desc&amp;limit=30</code></p>
         <p><span class="method patch">PATCH</span> <code class="endpoint">/rest/v1/notifications?id=eq.&lt;NOTIFICATION_ID&gt;</code></p>
         <div class="code-wrap"><button class="copy" data-copy="read-notification">نسخ</button><pre id="read-notification">{ "read_at": "2026-11-03T10:30:00.000Z" }</pre></div>
         <p>RLS يمنع المستخدم من قراءة أو تحديث إشعار مستخدم آخر.</p>
@@ -301,13 +322,16 @@ where email = 'admin@example.com';</pre></div>
         <p>الجدول: <code class="inline">public.wishlist_items</code>. المفتاح الأساسي مركب من <code class="inline">user_id + item_id</code>.</p>
         <table><thead><tr><th>الحقل</th><th>النوع</th><th>الوصف</th></tr></thead><tbody>
           <tr><td><code>user_id</code></td><td>uuid</td><td>يجب أن يساوي المستخدم الحالي.</td></tr>
-          <tr><td><code>item_id</code></td><td>text</td><td>معرف خدمة/باقة من الكتالوج أو fallback catalog.</td></tr>
+          <tr><td><code>item_id</code></td><td>text</td><td>slug أو UUID أو معرف legacy للخدمة/الباقة.</td></tr>
           <tr><td><code>created_at</code></td><td>timestamptz</td><td>وقت الإضافة.</td></tr>
         </tbody></table>
-        <p><span class="method get">GET</span> <code class="endpoint">/rest/v1/wishlist_items?select=item_id&amp;order=created_at.asc</code></p>
-        <p><span class="method post">POST</span> <code class="endpoint">/rest/v1/wishlist_items</code></p>
-        <div class="code-wrap"><button class="copy" data-copy="wishlist-add">نسخ</button><pre id="wishlist-add">{ "user_id": "&lt;AUTH_USER_ID&gt;", "item_id": "regular-cleaning" }</pre></div>
-        <p><span class="method delete">DELETE</span> <code class="endpoint">/rest/v1/wishlist_items?user_id=eq.&lt;AUTH_USER_ID&gt;&amp;item_id=eq.&lt;ITEM_ID&gt;</code></p>
+        <p><span class="method get">GET</span> <code class="endpoint">/rest/v1/wishlist_items?select=item_id&amp;deleted_at=is.null&amp;order=created_at.asc</code></p>
+        <p><span class="method rpc">RPC</span> <code class="endpoint">POST /rest/v1/rpc/set_wishlist_item</code></p>
+        <div class="code-wrap"><button class="copy" data-copy="wishlist-toggle">نسخ</button><pre id="wishlist-toggle">{
+  "p_item_id": "regular-cleaning",
+  "p_saved": false
+}</pre></div>
+        <p>يستخدم <code class="inline">p_saved: true</code> للإضافة أو الاستعادة، و<code class="inline">p_saved: false</code> للأرشفة المنطقية. لا ترسل <code class="inline">user_id</code>؛ تؤخذ هوية المستخدم من JWT، ولا تستخدم <code class="inline">DELETE</code> المباشر.</p>
       </section>
 
       <section id="catalog" class="section searchable">
@@ -337,28 +361,69 @@ where email = 'admin@example.com';</pre></div>
           <tr><td><code>rating</code>, <code>review_count</code>, <code>total_bookings</code></td><td>بيانات العرض والإحصاءات.</td></tr>
           <tr><td><code>metadata</code></td><td>JSONB لحقول العرض مثل image وfeatures وoffer_tag.</td></tr>
         </tbody></table>
-        <h3>8.3 أمثلة قراءة</h3>
-        <p><span class="method get">GET</span> <code class="endpoint">/rest/v1/catalog_items?select=*&amp;status=eq.published&amp;order=sort_order.asc</code> (الأعمدة الأساسية باللغة الإنجليزية فقط)</p>
-        <p><span class="method get">GET</span> <code class="endpoint">/rest/v1/deals?select=*&amp;status=eq.published&amp;order=sort_order.asc</code> (الأعمدة الأساسية باللغة الإنجليزية فقط)</p>
-        <div class="warning"><code>Accept-Language</code> لا يترجم أعمدة جدول مباشرةً في PostgREST. للحصول على رد عربي موحّد استخدم <code>POST /rest/v1/rpc/get_localized_catalog</code> مع <code>Accept-Language: ar</code> أو body بقيمة <code>{"p_language_code":"ar"}</code>.</div>
-        <div class="warning">الواجهة الحالية تستخدم الكتالوج المحلي كـ fallback إذا فشل استدعاء قاعدة البيانات. تطبيق الجوال يجب أن يتعامل مع response فارغ أو مؤقتًا يقرأ الكتالوج من DB فقط بعد التأكد من استيراد البيانات.</div>
+        <h3>8.3 القراءة المباشرة للكتالوج</h3>
+        <p><span class="method get">GET</span> <code class="endpoint">/rest/v1/catalog_items</code> يعيد الأعمدة الأساسية بالإنجليزية. الفلاتر الإلزامية للعرض العام هي <code class="inline">status=eq.published</code> و<code class="inline">deleted_at=is.null</code>.</p>
+        <div class="code-wrap"><button class="copy" data-copy="catalog-curl-bash">نسخ</button><pre id="catalog-curl-bash">curl -G 'https://&lt;project-ref&gt;.supabase.co/rest/v1/catalog_items' \
+  --data-urlencode 'select=id,slug,item_type,name,short_description,description,base_price,compare_at_price,currency,price_unit,rating,review_count,total_bookings,sort_order,metadata,catalog_categories(name),catalog_item_media(url,alt_text,is_primary,sort_order)' \
+  --data-urlencode 'status=eq.published' \
+  --data-urlencode 'deleted_at=is.null' \
+  --data-urlencode 'order=sort_order.asc' \
+  -H 'apikey: &lt;PUBLISHABLE_KEY&gt;' \
+  -H 'Authorization: Bearer &lt;PUBLISHABLE_KEY&gt;' \
+  -H 'Accept-Language: ar'</pre></div>
+        <div class="code-wrap"><button class="copy" data-copy="catalog-curl-powershell">نسخ</button><pre id="catalog-curl-powershell">curl.exe -G "https://&lt;project-ref&gt;.supabase.co/rest/v1/catalog_items" `
+  --data-urlencode "select=id,slug,item_type,name,short_description,description,base_price,compare_at_price,currency,price_unit,rating,review_count,total_bookings,sort_order,metadata,catalog_categories(name),catalog_item_media(url,alt_text,is_primary,sort_order)" `
+  --data-urlencode "status=eq.published" `
+  --data-urlencode "deleted_at=is.null" `
+  --data-urlencode "order=sort_order.asc" `
+  -H "apikey: &lt;PUBLISHABLE_KEY&gt;" `
+  -H "Authorization: Bearer &lt;PUBLISHABLE_KEY&gt;" `
+  -H "Accept-Language: ar"</pre></div>
+        <div class="warning"><strong>PowerShell:</strong> استخدم <code class="inline">curl.exe</code> وليس <code class="inline">curl</code>، واستخدم backtick في نهاية السطر. الرمز <code class="inline">\</code> يعمل في Bash فقط. استبدل <code class="inline">&lt;PUBLISHABLE_KEY&gt;</code> بالمفتاح الحقيقي؛ ترك <code class="inline">YOUR_PUBLISHABLE_KEY</code> يسبب 401.</div>
+        <div class="success"><strong>نتيجة التحقق الحالية للمشروع:</strong> الطلب يعيد <code class="inline">HTTP 200</code> و14 عنصرًا منشورًا حاليًا، كلها <code class="inline">service</code>. قد تتغير الأعداد عند تعديل البيانات. الصور الحالية موجودة في <code class="inline">metadata.image</code>، لذلك قد تكون <code class="inline">catalog_item_media: []</code> بدون أن يكون الطلب فاشلًا.</div>
+        <p>مثال مختصر للاستجابة:</p>
+        <div class="code-wrap"><pre>[{
+  "slug": "deep-cleaning",
+  "item_type": "service",
+  "name": "Deep Cleaning",
+  "base_price": 45,
+  "currency": "AED",
+  "catalog_categories": { "name": "Home Cleaning" },
+  "catalog_item_media": []
+}]</pre></div>
+        <div class="warning"><code>Accept-Language</code> لا يترجم أعمدة جدول مباشرةً في PostgREST. الرد المباشر يبقى بالنص الأساسي، لذلك لا تعتمد على هذا header للترجمة.</div>
+        <div class="danger"><strong>مصدر الكتالوج:</strong> Supabase هو المصدر الوحيد الحالي. لا يوجد fallback إلى كتالوج TypeScript عند فشل قاعدة البيانات؛ على التطبيق عرض حالة خطأ/إعادة محاولة وعدم اعتبار قائمة فارغة بيانات محفوظة.</div>
       </section>
 
       <section id="localization" class="section searchable">
         <h2>8.4 Multilingual catalog</h2>
-        <p>The current web client detects <code class="inline">fr</code> and <code class="inline">hi</code>, while English is the fallback. Catalog identity, prices, images, availability and booking references are shared; only customer-facing text is localized.</p>
+        <p>The current web client detects <code class="inline">ar</code>, <code class="inline">fr</code> and <code class="inline">hi</code>, while English is the fallback. Arabic also switches the UI to RTL. Catalog identity, prices, images, availability and booking references are shared; only customer-facing text is localized.</p>
         <table><thead><tr><th>Table</th><th>Purpose</th><th>Required fields</th></tr></thead><tbody>
           <tr><td><code>catalog_item_translations</code></td><td>Names, descriptions, badges and translated service/package metadata.</td><td><code>item_id</code>, <code>language_code</code>, <code>name</code></td></tr>
           <tr><td><code>deal_translations</code></td><td>Offer titles, descriptions, categories and badges.</td><td><code>deal_id</code>, <code>language_code</code>, <code>title</code></td></tr>
           <tr><td><code>catalog_category_translations</code></td><td>Localized catalog category names.</td><td><code>category_id</code>, <code>language_code</code>, <code>name</code></td></tr>
         </tbody></table>
-        <p>For a mobile client, request both the selected language and English, for example:</p>
-        <div class="code-wrap"><pre>GET /rest/v1/catalog_item_translations?select=item_id,language_code,name,description,metadata&amp;language_code=in.(fr,en)&amp;deleted_at=is.null
-GET /rest/v1/deal_translations?select=deal_id,language_code,title,description,metadata&amp;language_code=in.(fr,en)&amp;deleted_at=is.null
-GET /rest/v1/catalog_category_translations?select=category_id,language_code,name,description&amp;language_code=in.(fr,en)&amp;deleted_at=is.null</pre></div>
+        <p>For a mobile client, request both the selected language and English, then merge by ID and prefer the selected language:</p>
+        <div class="code-wrap"><pre>GET /rest/v1/catalog_item_translations?select=item_id,language_code,name,short_description,description,metadata&amp;language_code=in.(ar,en)&amp;deleted_at=is.null
+GET /rest/v1/deal_translations?select=deal_id,language_code,title,subtitle,description,terms,metadata&amp;language_code=in.(ar,en)&amp;deleted_at=is.null
+GET /rest/v1/catalog_category_translations?select=category_id,language_code,name,description&amp;language_code=in.(ar,en)&amp;deleted_at=is.null</pre></div>
         <p>Merge translations by ID and prefer the requested language. If it is missing, use the English row, then the base English columns. Translation rows are protected by RLS and direct hard delete is rejected; an empty/retired translation must be retained with <code class="inline">deleted_at</code>.</p>
-        <p><strong>Localized mobile response:</strong> after applying <code class="inline">supabase_localized_catalog_api.sql</code>, call <code class="inline">POST /rest/v1/rpc/get_localized_catalog</code> with <code class="inline">Accept-Language: ar</code> or JSON body <code class="inline">{"p_language_code":"ar"}</code>. The response contains top-level <code class="inline">language</code>, <code class="inline">fallback_language</code>, and localized <code class="inline">categories</code>, <code class="inline">services</code>, <code class="inline">packages</code>, and <code class="inline">deals</code>. Each record contains <code class="inline">language_code</code>.</p>
-        <div class="success"><strong>Migration order:</strong> run <code class="inline">supabase_catalog.sql</code>, then <code class="inline">supabase_soft_delete.sql</code>, then <code class="inline">supabase_catalog_seed.sql</code>, and finally <code class="inline">supabase_multilingual_catalog.sql</code>. The final migration automatically backfills English rows. To publish the prepared translations, run <code class="inline">supabase_catalog_translations_fr_seed.sql</code> and/or <code class="inline">supabase_catalog_translations_hi_seed.sql</code>. Both files are safe to run repeatedly and match rows by stable slug.</div>
+        <h3>8.5 رد عربي موحّد عبر RPC</h3>
+        <p><span class="method rpc">RPC</span> <code class="endpoint">POST /rest/v1/rpc/get_localized_catalog</code></p>
+        <div class="code-wrap"><button class="copy" data-copy="localized-catalog-curl">نسخ</button><pre id="localized-catalog-curl">curl -X POST 'https://&lt;project-ref&gt;.supabase.co/rest/v1/rpc/get_localized_catalog' \
+  -H 'apikey: &lt;PUBLISHABLE_KEY&gt;' \
+  -H 'Authorization: Bearer &lt;PUBLISHABLE_KEY&gt;' \
+  -H 'Content-Type: application/json' \
+  -H 'Accept-Language: ar' \
+  --data '{"p_language_code":"ar"}'</pre></div>
+        <p>الرد يحتوي <code class="inline">language</code> و<code class="inline">fallback_language</code> و<code class="inline">data.categories</code> و<code class="inline">data.services</code> و<code class="inline">data.packages</code> و<code class="inline">data.deals</code>. كل سجل يحتوي <code class="inline">language_code</code> لمعرفة هل استُخدمت العربية أم fallback الإنجليزية.</p>
+        <div class="code-wrap"><pre>{
+  "language": "ar",
+  "fallback_language": "en",
+  "data": { "categories": [], "services": [], "packages": [], "deals": [] }
+}</pre></div>
+        <div class="success"><strong>Migration order:</strong> run <code class="inline">supabase_catalog.sql</code>, then <code class="inline">supabase_soft_delete.sql</code>, then <code class="inline">supabase_catalog_seed.sql</code>, then <code class="inline">supabase_multilingual_catalog.sql</code>. Run <code class="inline">supabase_catalog_translations_ar_seed.sql</code> for Arabic, and the French/Hindi seed files only when needed. Run <code class="inline">supabase_reviews.sql</code>, then <code class="inline">supabase_localized_catalog_api.sql</code> for the RPC. All catalog language seeds are idempotent and match records by stable slug.</div>
+        <div class="warning">لغة مراجعات الخدمة في <code class="inline">supabase_reviews.sql</code> حاليًا محصورة في <code class="inline">en</code> و<code class="inline">fr</code> و<code class="inline">hi</code>؛ إرسال <code class="inline">ar</code> للمراجعة سيعود إلى <code class="inline">en</code> حتى يتم تعديل migration المراجعات.</div>
       </section>
 
       <section id="rpc" class="section searchable">
@@ -425,8 +490,11 @@ GET /rest/v1/catalog_category_translations?select=category_id,language_code,name
 }</pre></div>
         <table><thead><tr><th>الحالة/الكود</th><th>السبب المحتمل</th><th>تصرف تطبيق الجوال</th></tr></thead><tbody>
           <tr><td>401 / 403</td><td>جلسة منتهية أو RLS يمنع العملية.</td><td>اعمل refresh للـ session، ثم اطلب تسجيل الدخول عند الحاجة.</td></tr>
+          <tr><td>401 مع مفتاح API</td><td>تم ترك <code>YOUR_PUBLISHABLE_KEY</code> أو استعمال مفتاح غير صحيح.</td><td>تحقق من URL والمفتاح العام، ولا تستخدم service role key في التطبيق.</td></tr>
           <tr><td>409</td><td>تعارض unique مثل wishlist أو رقم الهاتف.</td><td>اعرض رسالة مفهومة ولا تعيد الإنشاء بلا فحص.</td></tr>
           <tr><td>400</td><td>حقل ناقص أو نوع غير صحيح.</td><td>تحقق محليًا قبل الإرسال.</td></tr>
+          <tr><td><code>PGRST100</code></td><td>صيغة <code>select</code> أو الفلاتر غير صحيحة؛ يحدث كثيرًا عند استعمال <code>curl</code> بصيغة PowerShell الخاطئة.</td><td>في Windows استخدم <code>curl.exe</code> وbacktick، وليس backslash أو alias <code>curl</code>.</td></tr>
+          <tr><td><code>PGRST204</code></td><td>عمود غير موجود مثل <code>deleted_at</code> لأن migration لم تطبق أو schema cache قديم.</td><td>طبّق <code>supabase_soft_delete.sql</code>، ثم أعد تحميل schema أو انتظر تحديث PostgREST.</td></tr>
           <tr><td>42501</td><td>RLS policy رفضت الطلب.</td><td>لا تحاول تجاوزها بإرسال user_id مختلف.</td></tr>
           <tr><td>429</td><td>حدود Auth أو ضغط/إساءة استخدام.</td><td>backoff وإعادة المحاولة بحذر.</td></tr>
           <tr><td>5xx / network</td><td>تعطل Supabase أو الشبكة.</td><td>لا تنشئ حجزًا محليًا على أنه محفوظ؛ استخدم idempotency بعد إضافة backend مناسب.</td></tr>
@@ -437,11 +505,11 @@ GET /rest/v1/catalog_category_translations?select=category_id,language_code,name
       <section id="mobile" class="section searchable">
         <h2>12. تعليمات تطبيق الجوال</h2>
         <h3>12.1 دورة التشغيل الموصى بها</h3>
-        <ol><li>أنشئ Supabase client من URL وanon/publishable key.</li><li>استدعِ <code class="inline">getSession()</code> عند بدء التطبيق.</li><li>استمع إلى تغييرات Auth لتحديث حالة المستخدم.</li><li>بعد الدخول، استخدم Access Token تلقائيًا مع REST أو SDK.</li><li>لا تثق بالسعر المحسوب في التطبيق؛ اعرضه للمستخدم فقط.</li><li>عند انتهاء session، استخدم refresh token أو اطلب login.</li><li>عند logout امسح session من Secure Storage.</li></ol>
+        <ol><li>أنشئ Supabase client من URL وpublishable/anon key.</li><li>استدعِ <code class="inline">getSession()</code> عند بدء التطبيق.</li><li>استمع إلى تغييرات Auth لتحديث حالة المستخدم.</li><li>بعد الدخول، استخدم Access Token تلقائيًا مع REST أو SDK.</li><li>حمّل الكتالوج من Supabase فقط، ولا تعتبر القائمة الفارغة fallback صالحًا.</li><li>لا تثق بالسعر المحسوب في التطبيق؛ اعرضه للمستخدم فقط.</li><li>عند انتهاء session، استخدم refresh token أو اطلب login.</li><li>عند logout امسح session من Secure Storage.</li></ol>
         <h3>12.2 مثال TypeScript باستخدام Supabase SDK</h3>
         <div class="code-wrap"><button class="copy" data-copy="sdk-example">نسخ</button><pre id="sdk-example">import { createClient } from '@supabase/supabase-js';
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 const { data: auth, error: loginError } =
   await supabase.auth.signInWithPassword({
@@ -457,13 +525,16 @@ const { data: bookings, error } = await supabase
   .order('created_at', { ascending: false });
 
 if (error) throw error;</pre></div>
-        <h3>12.3 متطلبات Deep Link</h3>
+        <h3>12.3 تحميل الكتالوج والترجمة</h3>
+        <p>للقراءة العادية استخدم <code class="inline">catalog_items</code> و<code class="inline">deals</code> مع <code class="inline">status=eq.published</code> و<code class="inline">deleted_at=is.null</code>. تذكّر أن <code class="inline">Accept-Language</code> لا يترجم GET المباشر؛ استخدم RPC <code class="inline">get_localized_catalog</code> أو اجلب جداول الترجمة مع اللغة المطلوبة و<code class="inline">en</code>.</p>
+        <p>عند استخدام RPC يكون شكل المسار <code class="endpoint">POST /rest/v1/rpc/get_localized_catalog</code> وbody هو <code class="inline">{"p_language_code":"ar"}</code>. لا تخلط بين الرد الموحد <code class="inline">data.services</code> وبين مصفوفة REST المباشرة.</p>
+        <h3>12.4 متطلبات Deep Link</h3>
         <table><thead><tr><th>الوظيفة</th><th>إعداد مطلوب</th></tr></thead><tbody>
           <tr><td>Password reset</td><td>Redirect URL في Supabase + Universal Link/App Link أو custom scheme.</td></tr>
           <tr><td>OAuth مستقبلًا</td><td>إضافة redirect scheme خاص بالتطبيق.</td></tr>
           <tr><td>Push notifications</td><td>FCM/APNs + Edge Function أو backend server لإرسال الإشعارات.</td></tr>
         </tbody></table>
-        <h3>12.4 صلاحيات الهاتف</h3>
+        <h3>12.5 صلاحيات الهاتف</h3>
         <ul><li>الموقع الجغرافي اختياري؛ يستخدم فقط للحصول على latitude/longitude للحجز.</li><li>تطبيق الجوال يجب أن يطلب permission للموقع قبل الحجز، مع السماح بإدخال العنوان يدويًا.</li><li>لا ترسل مفاتيح خرائط أو أسرار server من التطبيق إلا إذا كانت public ومقيدة بالنطاق.</li></ul>
       </section>
 
@@ -474,7 +545,8 @@ if (error) throw error;</pre></div>
           <tr><td class="status">تم الإصلاح</td><td>تمت إضافة RPC أعمال آمنة وidempotency للحجز.</td><td>يجب تطبيق <code>supabase_api.sql</code> وتثبيت العقد الجديد.</td><td>استخدم <code>create_booking</code> ولا تستخدم insert المباشر.</td></tr>
           <tr><td class="status warn">عالية</td><td>إعادة كلمة المرور مرتبطة حاليًا بعنوان الويب.</td><td>لن يعمل Native reset بدون deep link.</td><td>تسجيل redirect URLs للجوال وتنفيذ handler.</td></tr>
           <tr><td class="status warn">عالية</td><td>الإشعارات الحالية داخلية وRealtime فقط.</td><td>لا تصل Push عند إغلاق التطبيق.</td><td>إضافة FCM/APNs وخدمة إرسال server-side.</td></tr>
-          <tr><td class="status warn">متوسطة</td><td>الكتالوج قد يعود إلى بيانات TypeScript المحلية.</td><td>اختلاف بيانات الجوال عن الويب إذا لم تهاجر البيانات.</td><td>استيراد catalog والتعامل مع version/cache.</td></tr>
+          <tr><td class="status warn">عالية</td><td>Supabase هو المصدر الوحيد للكتالوج؛ لا يوجد fallback محلي عند فشل قاعدة البيانات.</td><td>قد تظهر قائمة فارغة أو حالة خطأ إذا فشل الاتصال.</td><td>عرض loading/error/retry وعدم اعتبار القائمة الفارغة بيانات محفوظة.</td></tr>
+          <tr><td class="status warn">متوسطة</td><td>الترجمة العربية المباشرة ليست من وظيفة <code>Accept-Language</code> في REST.</td><td>سيظهر النص الأساسي بالإنجليزية إذا استُخدم <code>GET /catalog_items</code> فقط.</td><td>استخدم RPC الموحد أو اجلب جداول الترجمة وادمجها حسب <code>language_code</code>.</td></tr>
           <tr><td class="status warn">متوسطة</td><td>حقل date/time نصي وليس timestamp موحدًا.</td><td>مشاكل timezone وsorting والتذكير.</td><td>توحيد contract على ISO 8601 وtimezone Dubai.</td></tr>
           <tr><td class="status warn">منخفضة</td><td>لا توجد اختبارات API أو contract tests.</td><td>خطر كسر تطبيق الجوال عند تعديل schema.</td><td>إضافة integration tests وOpenAPI/contract versioning.</td></tr>
         </tbody></table>
@@ -482,22 +554,36 @@ if (error) throw error;</pre></div>
 
       <section id="checklist" class="section searchable">
         <h2>14. قائمة تسليم لمطور تطبيق الجوال</h2>
-        <div class="success"><strong>قبل بدء التطوير:</strong> أعطِ المطور Supabase URL وanon key فقط، وطبّق ملفات SQL بالترتيب: bookings ثم wishlist ثم catalog ثم api، وتأكد من أن host يعمل من شبكة الهاتف.</div>
+        <div class="success"><strong>قبل بدء التطوير:</strong> أعطِ المطور Supabase URL والمفتاح العام فقط، وطبّق migrations الخمس الأساسية ثم seed الكتالوج والترجمات وreviews وlocalized RPC حسب الحاجة، وتأكد من أن host يعمل من شبكة الهاتف.</div>
         <ul>
           <li>تفعيل Email provider في Supabase Auth.</li>
           <li>تحديد سياسة Email Confirmation المطلوبة.</li>
           <li>تسجيل redirect URLs الخاصة بـ iOS وAndroid.</li>
           <li>اختبار customer login وrefresh وlogout.</li>
           <li>اختبار RLS بحسابين مختلفين: كل عميل يرى بياناته فقط.</li>
-          <li>اختبار إنشاء حجز وظهور notification تلقائيًا.</li>
+          <li>اختبار إنشاء حجز عبر <code>create_booking</code> وظهور notification تلقائيًا.</li>
+          <li>اختبار كتالوج منشور مع <code>status=eq.published</code> و<code>deleted_at=is.null</code>، واختبار العربية عبر RPC.</li>
           <li>اختبار admin status update وaudit log.</li>
           <li>اختبار انقطاع الشبكة وعدم تكرار الحجز.</li>
           <li>عدم وضع service role key أو CRON_SECRET داخل التطبيق.</li>
           <li>الاتفاق على versioning قبل تغيير أسماء الحقول أو أنواعها.</li>
         </ul>
         <h3>ترتيب العمل الموصى به قبل الإنتاج</h3>
-        <ol><li>إصلاح اتصال Supabase والتحقق من schema في المشروع الصحيح.</li><li>تأمين create booking عبر RPC/Edge Function وحساب السعر على الخادم.</li><li>إضافة idempotency وvalidation للخدمات والمناطق والتواريخ.</li><li>إضافة deep links وPush notifications.</li><li>إضافة contract tests وتثبيت إصدار API.</li></ol>
+        <ol><li>إصلاح اتصال Supabase والتحقق من schema في المشروع الصحيح.</li><li>تطبيق migrations بالترتيب وتشغيل seeds المطلوبة.</li><li>استخدام <code>create_booking</code> و<code>soft_delete_booking</code> و<code>set_wishlist_item</code> بدل الإدخال/الحذف المباشر.</li><li>إضافة deep links وPush notifications.</li><li>إضافة contract tests وتثبيت إصدار API.</li></ol>
         <p class="source">هذه الوثيقة مبنية على الكود الحالي وملفات SQL في مستودع Purity. عند تغيير schema أو الصلاحيات يجب تحديث هذا الملف بالتزامن.</p>
+      </section>
+
+      <section id="soft-delete" class="section searchable">
+        <h2>15. سياسة الاحتفاظ بالبيانات والحذف المنطقي</h2>
+        <p>Supabase هو المصدر الوحيد لبيانات التطبيق. لا يستخدم التطبيق تخزين المتصفح للحجوزات أو المفضلة أو الكتالوج، ولا ينفذ حذفًا فعليًا لسجلات التطبيق.</p>
+        <ul>
+          <li>تستخدم الجداول عمود <code>deleted_at</code> لإخفاء السجل مع الاحتفاظ به.</li>
+          <li>أرشفة الحجز تتم عبر <code>soft_delete_booking</code>، وتُحفظ بيانات العميل وسجل التدقيق.</li>
+          <li>إزالة المفضلة تتم عبر <code>set_wishlist_item</code> ولا تستخدم <code>DELETE</code>.</li>
+          <li>تمنع قاعدة البيانات الحذف الفعلي من جداول التطبيق عبر Trigger وصلاحيات SQL.</li>
+          <li>يجب تطبيق <code>supabase_soft_delete.sql</code> بعد مخططات bookings وwishlist وcatalog وapi.</li>
+          <li>إذا ظهر خطأ <code>column deleted_at does not exist</code>، شغّل <code>supabase_soft_delete_hotfix.sql</code> مرة واحدة ثم أعد تشغيل migration الكاملة.</li>
+        </ul>
       </section>
 
       <div class="footer">Purity API Documentation · Generated as a standalone HTML file · لا يحتوي هذا الملف على أي مفتاح سري.</div>
@@ -524,16 +610,5 @@ if (error) throw error;</pre></div>
       });
     });
   </script>
-      <section id="soft-delete" class="section searchable">
-        <h2>15. سياسة الاحتفاظ بالبيانات والحذف المنطقي</h2>
-        <p>Supabase هو المصدر الوحيد لبيانات التطبيق. لا يستخدم التطبيق تخزين المتصفح للحجوزات أو المفضلة أو الكتالوج، ولا ينفذ حذفًا فعليًا لسجلات التطبيق.</p>
-        <ul>
-          <li>تستخدم الجداول عمود <code>deleted_at</code> لإخفاء السجل مع الاحتفاظ به.</li>
-          <li>أرشفة الحجز تتم بتحديث السجل إلى <code>deleted_at</code> مع الاحتفاظ ببيانات العميل وسجل التدقيق.</li>
-          <li>إزالة المفضلة تتم عبر <code>set_wishlist_item</code> ولا تستخدم <code>DELETE</code>.</li>
-          <li>تمنع قاعدة البيانات أي <code>DELETE</code> مباشر على جداول التطبيق من خلال Trigger وصلاحيات SQL.</li>
-          <li>يجب تطبيق <code>supabase_soft_delete.sql</code> بعد مخططات bookings وwishlist وcatalog وapi.</li>
-        </ul>
-      </section>
 </body>
 </html>
